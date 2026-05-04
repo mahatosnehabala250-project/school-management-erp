@@ -919,3 +919,38 @@ Stage Summary:
 - Export report feature (JSON download)
 - 0 ESLint errors on new/modified files
 - Total system: 23 DB models, 37 API endpoints, 48 React components, 15 sidebar nav items
+---
+Task ID: 5
+Agent: Messages Module Developer
+Task: Build Messages API and ChatPage component
+
+Work Log:
+- Read worklog.md and understood full project context (23 DB models, 37 API endpoints, 48 React components)
+- Studied existing patterns: auth helpers, Prisma API routes (getUserFromRequest, new PrismaClient()), Zustand store, shadcn/ui components, apiFetch utility
+- Created `/api/messages/route.ts` with GET and POST handlers:
+  - GET inbox: Returns received messages + broadcasts for current user, excludes archived, includes sender/receiver user data, marks received messages as READ
+  - GET conversation: `?conversation={userId}` returns all messages between current user and another user (both directions), marks incoming as READ, ordered ascending
+  - POST: Sends new message with validation (content required, receiver exists if direct), supports broadcast (isBroadcast=true, no receiverId needed)
+- Created `/api/users/route.ts`: Returns all active users except self (for compose recipient list), available to all roles
+- Created `ChatPage.tsx` component with:
+  - Left panel (inbox): Header with unread count badge (rose-500), Compose button, search bar, message cards with avatar (initials + gradient), sender name, subject (bold), content preview (truncated), relative timestamp, priority badge (NORMAL=gray, IMPORTANT=amber, URGENT=red), unread dot, broadcast badge (Megaphone icon + violet label), role badge on sender
+  - Right panel (conversation): Click message from inbox to open full conversation, conversation header with other person's avatar + name + role badge, message bubbles (sent=right emerald gradient, received=left gray, broadcast=centered violet), reply box with text input + send button, subject display
+  - Compose Dialog: Recipient select (from /api/users), broadcast toggle, subject input, priority radio group (Normal/Important/Urgent), message textarea, send button with gradient emerald
+  - Empty states: Mail icon + "No messages yet" for empty inbox, "Select a conversation" for no conversation selected
+  - Loading skeleton for inbox
+  - framer-motion stagger animations on message cards, AnimatePresence for transitions
+  - Mobile responsive: inbox list → full-screen conversation with back button on mobile
+  - Dark mode: full dark: variants on all elements
+- Registered 'messages' view in AppShell.tsx
+- Added Messages nav item (MessageSquare icon) in Sidebar.tsx Communication section (all roles)
+- Added Messages nav item in MobileNav.tsx with badgeKey: 'messages'
+- Added messages unread count to /api/badge-counts API (used $queryRaw with BigInt handling to avoid Turbopack cache issue with Message model)
+- Fixed BigInt serialization error in badge-counts API (SQLite COUNT returns BigInt, converted with Number())
+
+Stage Summary:
+- Messages API returning correct data for inbox, conversations, and sends
+- ChatPage with responsive inbox, conversation view, compose dialog
+- Dark mode support throughout, framer-motion animations
+- 0 ESLint errors
+- Dev server compiling cleanly, badge-counts API returning 200
+- Total system: 23 DB models, 39 API endpoints, 49 React components, 16 sidebar nav items

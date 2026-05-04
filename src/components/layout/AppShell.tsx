@@ -34,6 +34,8 @@ import SettingsPage from '@/components/settings/SettingsPage';
 import TransportPage from '@/components/transport/TransportPage';
 import LibraryPage from '@/components/library/LibraryPage';
 import AnalyticsDashboard from '@/components/analytics/AnalyticsDashboard';
+import ChatPage from '@/components/messages/ChatPage';
+import EventsPage from '@/components/events/EventsPage';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -100,6 +102,12 @@ function ViewRenderer() {
 
   // Library
   if (currentView === 'library') return <LibraryPage />;
+
+  // Messages
+  if (currentView === 'messages') return <ChatPage />;
+
+  // Events
+  if (currentView === 'events') return <EventsPage />;
 
   // Analytics
   if (currentView === 'analytics') return <AnalyticsDashboard />

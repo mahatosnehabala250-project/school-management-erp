@@ -5,7 +5,7 @@ async function seed() {
   console.log('🌱 Seeding database...');
 
   // Clear existing data (order matters: child tables first, then parent tables)
-  const tables = ['bookIssue', 'transportAssignment', 'leaveRequest', 'calendarEvent', 'attendance', 'mark', 'exam', 'feePayment', 'feeStructure', 'notice', 'classSubject', 'teacherClassAssignment', 'homework', 'timetableSlot', 'studentProfile', 'parentProfile', 'teacherProfile', 'user', 'book', 'transportRoute', 'subject', 'class'];
+  const tables = ['bookIssue', 'transportAssignment', 'leaveRequest', 'calendarEvent', 'attendance', 'mark', 'exam', 'feePayment', 'feeStructure', 'notice', 'classSubject', 'teacherClassAssignment', 'homework', 'timetableSlot', 'studentProfile', 'parentProfile', 'teacherProfile', 'user', 'book', 'transportRoute', 'subject', 'class', 'message', 'schoolEvent'];
   for (const t of tables) {
     try { await (db as any)[t].deleteMany(); } catch {}
   }
@@ -490,6 +490,32 @@ async function seed() {
   ]);
 
   console.log('✅ Transport & Library seed completed!');
+
+  // ─── Messages ────────────────────────────────────────────
+  console.log('💬 Seeding messages...');
+  await Promise.all([
+    db.message.create({ data: { senderId: admin.id, receiverId: t1User.id, subject: 'Staff Meeting Reminder', content: 'Please attend the staff meeting scheduled for Monday at 3:00 PM in the conference room. Agenda: upcoming exam schedule and curriculum review.', priority: 'IMPORTANT' } }),
+    db.message.create({ data: { senderId: t1User.id, receiverId: admin.id, subject: 'Re: Staff Meeting Reminder', content: 'Thank you for the reminder. I have prepared the Mathematics curriculum review document and will present it during the meeting.', priority: 'NORMAL' } }),
+    db.message.create({ data: { senderId: admin.id, receiverId: parents[0].id, subject: 'Fee Payment Confirmation', content: 'This is to confirm that we have received the tuition fee payment for Aarav Patel for the month of February. Receipt No: RCP4521. Amount: ₹6,000.', priority: 'NORMAL' } }),
+    db.message.create({ data: { senderId: t1User.id, receiverId: parents[0].id, subject: 'Aarav\'s Math Performance', content: 'Dear Parent, I wanted to inform you that Aarav has shown excellent improvement in Mathematics this term. His average score has increased from 72% to 88%. Keep up the good work!', priority: 'IMPORTANT' } }),
+    db.message.create({ data: { senderId: parents[0].id, receiverId: t1User.id, subject: 'Re: Aarav\'s Math Performance', content: 'Thank you so much for the update! We are very proud of Aarav. Could you recommend some additional practice material for the summer break?', priority: 'NORMAL' } }),
+    db.message.create({ data: { senderId: admin.id, content: 'Dear students and parents, please note that the school timings will change from next Monday. New timings: 8:00 AM to 2:30 PM. This is effective from April 1st.', priority: 'IMPORTANT', isBroadcast: true } }),
+    db.message.create({ data: { senderId: admin.id, content: 'IMPORTANT: The annual science exhibition has been rescheduled to March 28th due to unavoidable circumstances. All participants are requested to prepare accordingly.', priority: 'URGENT', isBroadcast: true } }),
+    db.message.create({ data: { senderId: t2User.id, receiverId: admin.id, subject: 'Leave Application', content: 'I would like to apply for a 2-day leave on March 20-21 for personal reasons. I have arranged for a substitute teacher to cover my classes.', priority: 'NORMAL' } }),
+  ]);
+
+  // ─── School Events / Gallery ──────────────────────────────
+  console.log('🎉 Seeding school events...');
+  await Promise.all([
+    db.schoolEvent.create({ data: { title: 'Annual Day Celebration 2025', description: 'A grand celebration showcasing student talent through dance, drama, music, and art. Chief Guest: Prof. Anand Sharma, Vice Chancellor of Delhi University.', eventDate: new Date('2025-03-20'), eventType: 'CELEBRATION', venue: 'School Auditorium', organizer: 'Cultural Committee', status: 'COMPLETED', highlights: JSON.stringify(['Over 200 students participated', 'Chief Guest felicitated top performers', 'Parent attendance: 350+', 'New school song premiered']) } }),
+    db.schoolEvent.create({ data: { title: 'Inter-House Sports Tournament', description: 'Annual sports competition between Emerald, Ruby, Sapphire, and Topaz houses. Events include track & field, basketball, cricket, and badminton.', eventDate: new Date('2025-02-15'), eventType: 'SPORTS', venue: 'School Sports Ground', organizer: 'Sports Department', status: 'COMPLETED', highlights: JSON.stringify(['Emerald House won overall championship', '3 new school records broken', 'Best Athlete: Arjun Singh (Class 10)']) } }),
+    db.schoolEvent.create({ data: { title: 'Science Exhibition 2025', description: 'Students present innovative science projects and experiments. Topics include renewable energy, water purification, AI applications, and space exploration.', eventDate: new Date('2025-03-28'), eventType: 'ACADEMIC', venue: 'Science Labs & Exhibition Hall', organizer: 'Science Department', status: 'UPCOMING', highlights: JSON.stringify(['45 projects registered', 'External judges from IIT Delhi', 'Cash prizes for top 3 projects']) } }),
+    db.schoolEvent.create({ data: { title: 'Republic Day Celebration', description: 'Flag hoisting ceremony followed by cultural program including patriotic songs, speeches, and a march past by all four houses.', eventDate: new Date('2025-01-26'), eventType: 'CELEBRATION', venue: 'School Ground', organizer: 'Admin Department', status: 'COMPLETED', highlights: JSON.stringify(['Flag hoisted by District Collector', 'NCC cadets performed march past', 'Patriotic song competition held']) } }),
+    db.schoolEvent.create({ data: { title: 'Educational Field Trip - Nehru Planetarium', description: 'One-day educational trip to Nehru Planetarium and National Science Centre for Class 9 students.', eventDate: new Date('2025-04-10'), eventType: 'FIELD_TRIP', venue: 'Nehru Planetarium, New Delhi', organizer: 'Priya Sharma', status: 'UPCOMING', highlights: JSON.stringify(['45 students from Class 9', 'Departure: 8:00 AM from school', 'Carry lunch and water bottle']) } }),
+    db.schoolEvent.create({ data: { title: 'Holi Cultural Program', description: 'Pre-Holi celebration with rangoli competition, folk dance performances, and a special assembly.', eventDate: new Date('2025-03-13'), eventType: 'CULTURAL', venue: 'School Auditorium', organizer: 'Cultural Committee', status: 'COMPLETED', highlights: JSON.stringify(['Best rangoli: Class 10A', 'Folk dance: 12 performances', 'Eco-friendly colors only']) } }),
+  ]);
+
+  console.log('✅ Messages & Events seed completed!');
 }
 
 seed().catch(e => { console.error('Seed failed:', e.message); process.exit(1); }).finally(() => process.exit(0));

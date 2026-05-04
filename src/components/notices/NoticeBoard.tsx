@@ -70,10 +70,10 @@ interface NoticeItem {
 }
 
 const priorityConfig: Record<string, { color: string; icon: any; bg: string; borderGradient: string; dotColor: string }> = {
-  URGENT: { color: 'text-red-700 bg-red-100 border-red-200', icon: AlertTriangle, bg: 'bg-red-50', borderGradient: 'from-red-500 to-rose-500', dotColor: 'bg-red-500' },
-  HIGH: { color: 'text-orange-700 bg-orange-100 border-orange-200', icon: AlertCircle, bg: 'bg-orange-50', borderGradient: 'from-orange-500 to-amber-500', dotColor: 'bg-orange-500' },
-  MEDIUM: { color: 'text-amber-700 bg-amber-100 border-amber-200', icon: Info, bg: 'bg-amber-50', borderGradient: 'from-amber-500 to-yellow-500', dotColor: 'bg-amber-500' },
-  LOW: { color: 'text-gray-700 bg-gray-100 border-gray-200', icon: Bell, bg: 'bg-gray-50', borderGradient: 'from-gray-400 to-gray-500', dotColor: 'bg-gray-400' },
+  URGENT: { color: 'text-red-700 dark:text-red-300 bg-red-100 dark:bg-red-900/30 border-red-200 dark:border-red-800', icon: AlertTriangle, bg: 'bg-red-50 dark:bg-red-900/20', borderGradient: 'from-red-500 to-rose-500', dotColor: 'bg-red-500' },
+  HIGH: { color: 'text-orange-700 dark:text-orange-300 bg-orange-100 dark:bg-orange-900/30 border-orange-200 dark:border-orange-800', icon: AlertCircle, bg: 'bg-orange-50 dark:bg-orange-900/20', borderGradient: 'from-orange-500 to-amber-500', dotColor: 'bg-orange-500' },
+  MEDIUM: { color: 'text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800', icon: Info, bg: 'bg-amber-50 dark:bg-amber-900/20', borderGradient: 'from-amber-500 to-yellow-500', dotColor: 'bg-amber-500' },
+  LOW: { color: 'text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 border-gray-200 dark:border-gray-700', icon: Bell, bg: 'bg-gray-50 dark:bg-gray-800/50', borderGradient: 'from-gray-400 to-gray-500', dotColor: 'bg-gray-400' },
 };
 
 const priorityFilters = [
@@ -142,8 +142,8 @@ export default function NoticeBoard() {
         transition={{ duration: 0.3 }}
       >
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Notice Board</h1>
-          <p className="text-sm text-gray-500 mt-0.5">{filteredNotices.length} notices</p>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Notice Board</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{filteredNotices.length} notices</p>
         </div>
         {user?.role === 'ADMIN' && (
           <Button
@@ -162,13 +162,13 @@ export default function NoticeBoard() {
         {...fadeInUp}
         transition={{ duration: 0.3, delay: 0.08 }}
       >
-        <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-emerald-100/60 to-teal-100/60 pointer-events-none" />
+        <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-emerald-100/60 to-teal-100/60 dark:from-emerald-900/30 dark:to-teal-900/30 pointer-events-none" />
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500 z-10" />
         <Input
           placeholder="Search notices..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-9 relative z-10 border-emerald-200 focus-visible:ring-emerald-400 bg-white/80"
+          className="pl-9 relative z-10 border-emerald-200 dark:border-emerald-800 focus-visible:ring-emerald-400 bg-white/80 dark:bg-gray-800/80"
         />
       </motion.div>
 
@@ -184,8 +184,8 @@ export default function NoticeBoard() {
             onClick={() => setPriorityFilter(f.key)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 whitespace-nowrap ${
               priorityFilter === f.key
-                ? 'bg-emerald-100 text-emerald-700 shadow-sm'
-                : 'bg-gray-50 text-gray-500 hover:bg-gray-100'
+                ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 shadow-sm'
+                : 'bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
             }`}
           >
             <div className={`h-2 w-2 rounded-full ${priorityFilter === f.key ? 'bg-emerald-500' : f.dotColor}`} />
@@ -226,17 +226,17 @@ export default function NoticeBoard() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="text-sm font-semibold text-gray-900">{notice.title}</h3>
+                            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{notice.title}</h3>
                             <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${config.color}`}>
                               {notice.priority}
                             </Badge>
                             {notice.targetAudience !== 'ALL' && (
-                              <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-white/80 text-gray-500 border-gray-200">
+                              <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-white/80 dark:bg-gray-800/80 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700">
                                 {notice.targetAudience}
                               </Badge>
                             )}
                           </div>
-                          <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
+                          <div className="flex items-center gap-2 mt-1 text-xs text-gray-500 dark:text-gray-400">
                             <span>{notice.authorName}</span>
                             <span>•</span>
                             <span className="flex items-center gap-1">
@@ -244,7 +244,7 @@ export default function NoticeBoard() {
                               {getRelativeTime(notice.createdAt)}
                             </span>
                           </div>
-                          <p className={`text-sm text-gray-600 mt-2 transition-all duration-200 ${isExpanded ? 'line-clamp-none' : 'line-clamp-2'}`}>
+                          <p className={`text-sm text-gray-600 dark:text-gray-300 mt-2 transition-all duration-200 ${isExpanded ? 'line-clamp-none' : 'line-clamp-2'}`}>
                             {notice.content}
                           </p>
                         </div>
@@ -263,16 +263,16 @@ export default function NoticeBoard() {
           transition={{ duration: 0.4 }}
         >
           <div className="relative inline-flex items-center justify-center mb-4">
-            <div className="absolute h-24 w-24 rounded-full bg-emerald-50" />
-            <div className="absolute h-18 w-18 rounded-full bg-emerald-100/60" style={{ width: '72px', height: '72px' }} />
-            <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
-              <Megaphone className="h-8 w-8 text-emerald-400" />
+            <div className="absolute h-24 w-24 rounded-full bg-emerald-50 dark:bg-emerald-950/30" />
+            <div className="absolute h-18 w-18 rounded-full bg-emerald-100/60 dark:bg-emerald-900/20" style={{ width: '72px', height: '72px' }} />
+            <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/30">
+              <Megaphone className="h-8 w-8 text-emerald-400 dark:text-emerald-500" />
             </div>
           </div>
-          <p className="text-gray-700 font-semibold text-base">
+          <p className="text-gray-700 dark:text-gray-300 font-semibold text-base">
             {searchQuery || priorityFilter !== 'all' ? 'No matching notices' : 'No notices yet'}
           </p>
-          <p className="text-gray-400 text-sm mt-1.5 max-w-xs mx-auto">
+          <p className="text-gray-400 dark:text-gray-500 text-sm mt-1.5 max-w-xs mx-auto">
             {searchQuery || priorityFilter !== 'all'
               ? 'Try adjusting your search or filters'
               : 'Notices will appear here when published'}
@@ -280,7 +280,7 @@ export default function NoticeBoard() {
           {(searchQuery || priorityFilter !== 'all') && (
             <Button
               variant="outline"
-              className="mt-4 border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+              className="mt-4 border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
               size="sm"
               onClick={() => { setSearchQuery(''); setPriorityFilter('all'); }}
             >
@@ -346,7 +346,7 @@ function NoticeForm({
         </div>
         <form onSubmit={handleSubmit} className="space-y-4 mt-2">
           <div className="space-y-1.5">
-            <Label className="text-gray-700 font-medium">Title *</Label>
+            <Label className="text-gray-700 dark:text-gray-300 font-medium">Title *</Label>
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -356,7 +356,7 @@ function NoticeForm({
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-gray-700 font-medium">Content *</Label>
+            <Label className="text-gray-700 dark:text-gray-300 font-medium">Content *</Label>
             <Textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
@@ -368,7 +368,7 @@ function NoticeForm({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-gray-700 font-medium">Priority</Label>
+              <Label className="text-gray-700 dark:text-gray-300 font-medium">Priority</Label>
               <Select value={priority} onValueChange={setPriority}>
                 <SelectTrigger className="border-gray-200">
                   <div className="flex items-center gap-2">
@@ -405,7 +405,7 @@ function NoticeForm({
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-gray-700 font-medium">Audience</Label>
+              <Label className="text-gray-700 dark:text-gray-300 font-medium">Audience</Label>
               <Select value={targetAudience} onValueChange={setTargetAudience}>
                 <SelectTrigger className="border-gray-200">
                   <SelectValue />
@@ -420,7 +420,7 @@ function NoticeForm({
             </div>
           </div>
           <div className="flex gap-3 pt-2">
-            <Button type="button" variant="outline" onClick={onClose} className="flex-1 border-gray-200 hover:bg-gray-50">
+            <Button type="button" variant="outline" onClick={onClose} className="flex-1 border-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">
               Cancel
             </Button>
             <Button

@@ -151,7 +151,7 @@ export default function StudentProfile() {
   if (!student) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-500">Student not found</p>
+        <p className="text-gray-500 dark:text-gray-400">Student not found</p>
         <Button variant="outline" onClick={() => navigate('students')} className="mt-4">
           Back to Students
         </Button>
@@ -167,7 +167,7 @@ export default function StudentProfile() {
           variant="ghost"
           size="sm"
           onClick={() => navigate('students')}
-          className="text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg -ml-2"
+          className="text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg -ml-2"
         >
           <ArrowLeft className="h-4 w-4 mr-1" /> Back to Students
         </Button>
@@ -204,40 +204,40 @@ export default function StudentProfile() {
 
           {/* Info section */}
           <CardContent className="p-5">
-            <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600">
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600 dark:text-gray-300">
               <span className="flex items-center gap-1.5">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gray-100">
-                  <Mail className="h-3.5 w-3.5 text-gray-500" />
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gray-100 dark:bg-gray-700">
+                  <Mail className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
                 </span>
                 {student.email}
               </span>
               {student.phone && (
                 <span className="flex items-center gap-1.5">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gray-100">
-                    <Phone className="h-3.5 w-3.5 text-gray-500" />
+                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gray-100 dark:bg-gray-700">
+                    <Phone className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
                   </span>
                   {student.phone}
                 </span>
               )}
               {student.bloodGroup && (
                 <span className="flex items-center gap-1.5">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-red-50">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-red-50 dark:bg-red-900/30">
                     <Droplets className="h-3.5 w-3.5 text-red-500" />
                   </span>
                   {student.bloodGroup}
                 </span>
               )}
               <span className="flex items-center gap-1.5">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gray-100">
-                  <Calendar className="h-3.5 w-3.5 text-gray-500" />
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gray-100 dark:bg-gray-700">
+                  <Calendar className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
                 </span>
                 DOB: {new Date(student.dateOfBirth).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
               </span>
             </div>
             {student.address && (
-              <div className="flex items-center gap-1.5 mt-2 text-sm text-gray-600">
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gray-100 shrink-0">
-                  <MapPin className="h-3.5 w-3.5 text-gray-500" />
+              <div className="flex items-center gap-1.5 mt-2 text-sm text-gray-600 dark:text-gray-300">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gray-100 dark:bg-gray-700 shrink-0">
+                  <MapPin className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" />
                 </span>
                 {student.address}
               </div>
@@ -249,8 +249,8 @@ export default function StudentProfile() {
               <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-100">
                 <Users className="h-3.5 w-3.5 text-emerald-600" />
               </span>
-              <span className="text-xs font-medium text-gray-500">Parent/Guardian</span>
-              <Badge variant="outline" className="text-[10px] border-gray-200 text-gray-500 bg-gray-50 ml-auto">
+              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Parent/Guardian</span>
+              <Badge variant="outline" className="text-[10px] border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-700 ml-auto">
                 <Shield className="h-2.5 w-2.5 mr-1" />
                 {student.gender === 'MALE' ? 'Father' : 'Mother'}
               </Badge>
@@ -262,10 +262,10 @@ export default function StudentProfile() {
       {/* Tabs */}
       <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.1 }}>
         <Tabs defaultValue="attendance">
-          <TabsList className="w-full grid grid-cols-3 rounded-xl bg-gray-100/80 p-1 h-11">
-            <TabsTrigger value="attendance" className="rounded-lg text-xs font-semibold data-[state=active]:bg-white data-[state=active]:shadow-sm">Attendance</TabsTrigger>
-            <TabsTrigger value="marks" className="rounded-lg text-xs font-semibold data-[state=active]:bg-white data-[state=active]:shadow-sm">Marks</TabsTrigger>
-            <TabsTrigger value="fees" className="rounded-lg text-xs font-semibold data-[state=active]:bg-white data-[state=active]:shadow-sm">Fees</TabsTrigger>
+          <TabsList className="w-full grid grid-cols-3 rounded-xl bg-gray-100/80 dark:bg-gray-800 p-1 h-11">
+            <TabsTrigger value="attendance" className="rounded-lg text-xs font-semibold data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm">Attendance</TabsTrigger>
+            <TabsTrigger value="marks" className="rounded-lg text-xs font-semibold data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm">Marks</TabsTrigger>
+            <TabsTrigger value="fees" className="rounded-lg text-xs font-semibold data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm">Fees</TabsTrigger>
           </TabsList>
 
           <TabsContent value="attendance">
@@ -280,7 +280,7 @@ export default function StudentProfile() {
                 <div className="flex items-center gap-4">
                   <div className="flex-1 relative">
                     {/* Thick gradient progress bar */}
-                    <div className="h-4 w-full rounded-full bg-gray-100 overflow-hidden">
+                    <div className="h-4 w-full rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
                       <motion.div
                         className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400"
                         initial={{ width: 0 }}
@@ -292,19 +292,19 @@ export default function StudentProfile() {
                   <span className="text-xl font-bold text-emerald-600 tabular-nums">{student.attendance.percent}%</span>
                 </div>
                 <div className="grid grid-cols-4 gap-2 text-center">
-                  <div className="rounded-xl bg-gray-50 p-3 border border-gray-100">
-                    <p className="text-lg font-bold text-gray-900">{student.attendance.total}</p>
-                    <p className="text-[10px] text-gray-500 uppercase font-medium">Total</p>
+                  <div className="rounded-xl bg-gray-50 dark:bg-gray-800 p-3 border border-gray-100 dark:border-gray-700">
+                    <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{student.attendance.total}</p>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-medium">Total</p>
                   </div>
-                  <div className="rounded-xl bg-emerald-50 p-3 border border-emerald-100">
+                  <div className="rounded-xl bg-emerald-50 dark:bg-emerald-900/20 p-3 border border-emerald-100 dark:border-emerald-800">
                     <p className="text-lg font-bold text-emerald-600">{student.attendance.present}</p>
                     <p className="text-[10px] text-emerald-600 uppercase font-medium">Present</p>
                   </div>
-                  <div className="rounded-xl bg-red-50 p-3 border border-red-100">
+                  <div className="rounded-xl bg-red-50 dark:bg-red-900/20 p-3 border border-red-100 dark:border-red-800">
                     <p className="text-lg font-bold text-red-600">{student.attendance.absent}</p>
                     <p className="text-[10px] text-red-600 uppercase font-medium">Absent</p>
                   </div>
-                  <div className="rounded-xl bg-amber-50 p-3 border border-amber-100">
+                  <div className="rounded-xl bg-amber-50 dark:bg-amber-900/20 p-3 border border-amber-100 dark:border-amber-800">
                     <p className="text-lg font-bold text-amber-600">{student.attendance.late}</p>
                     <p className="text-[10px] text-amber-600 uppercase font-medium">Late</p>
                   </div>
@@ -327,13 +327,13 @@ export default function StudentProfile() {
                     const percent = Math.round((mark.marksObtained / mark.maxMarks) * 100);
                     const gc = gradeColor[mark.grade] || gradeColor.C;
                     return (
-                      <div key={idx} className={`flex items-center justify-between rounded-xl border border-gray-100 p-3 hover:shadow-sm transition-shadow ${gc.border} border-l-4`}>
+                      <div key={idx} className={`flex items-center justify-between rounded-xl border border-gray-100 dark:border-gray-700 p-3 hover:shadow-sm transition-shadow ${gc.border} border-l-4`}>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold text-gray-900">{mark.subject}</p>
-                          <p className="text-xs text-gray-500">{mark.examName} • {new Date(mark.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</p>
+                          <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{mark.subject}</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">{mark.examName} • {new Date(mark.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</p>
                         </div>
                         <div className="flex items-center gap-3 shrink-0">
-                          <span className="text-sm font-bold text-gray-900 tabular-nums">{mark.marksObtained}/{mark.maxMarks}</span>
+                          <span className="text-sm font-bold text-gray-900 dark:text-gray-100 tabular-nums">{mark.marksObtained}/{mark.maxMarks}</span>
                           <Badge className={`${gc.bg} ${gc.text} border ${gc.border} text-xs font-bold rounded-md px-2`}>{mark.grade}</Badge>
                         </div>
                       </div>
@@ -354,21 +354,21 @@ export default function StudentProfile() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-3 gap-3 text-center">
-                  <div className="rounded-xl bg-gray-50 p-3 border border-gray-100">
-                    <p className="text-lg font-bold text-gray-900">₹{student.feeStatus.total.toLocaleString()}</p>
-                    <p className="text-[10px] text-gray-500 uppercase font-medium">Total Fee</p>
+                  <div className="rounded-xl bg-gray-50 dark:bg-gray-800 p-3 border border-gray-100 dark:border-gray-700">
+                    <p className="text-lg font-bold text-gray-900 dark:text-gray-100">₹{student.feeStatus.total.toLocaleString()}</p>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-medium">Total Fee</p>
                   </div>
-                  <div className="rounded-xl bg-emerald-50 p-3 border border-emerald-100">
+                  <div className="rounded-xl bg-emerald-50 dark:bg-emerald-900/20 p-3 border border-emerald-100 dark:border-emerald-800">
                     <p className="text-lg font-bold text-emerald-600">₹{student.feeStatus.paid.toLocaleString()}</p>
                     <p className="text-[10px] text-emerald-600 uppercase font-medium">Paid</p>
                   </div>
-                  <div className="rounded-xl bg-red-50 p-3 border border-red-100">
+                  <div className="rounded-xl bg-red-50 dark:bg-red-900/20 p-3 border border-red-100 dark:border-red-800">
                     <p className="text-lg font-bold text-red-600">₹{student.feeStatus.unpaid.toLocaleString()}</p>
                     <p className="text-[10px] text-red-600 uppercase font-medium">Unpaid</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-500">Status:</span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">Status:</span>
                   {student.feeStatus.status === 'PAID' ? (
                     <Badge className="bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold rounded-md">
                       <CheckCircle2 className="h-3 w-3 mr-1" />

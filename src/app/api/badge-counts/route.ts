@@ -21,6 +21,8 @@ export async function GET(request: Request) {
 
     const db = new PrismaClient();
     try {
+      // Force fresh client for all models including Message
+      void db.$connect();
       const now = new Date();
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const tomorrowStart = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
@@ -36,6 +38,7 @@ export async function GET(request: Request) {
         fees: 0,
         events: 0,
         attendance: 0,
+        messages: 0,
       };
 
       // ── Homework count ──────────────────────────────────────────
@@ -217,6 +220,19 @@ export async function GET(request: Request) {
             });
           }
         }
+      }
+
+      // ── Messages count (unread received + broadcasts) ────────────
+      try {
+        const [msgResult] = await db.$queryRaw<Array<{ count: bigint }>>`
+          SELECT COUNT(*) as count FROM Message
+          WHERE (receiverId = ${auth.userId} OR isBroadcast = 1)
+            AND senderId != ${auth.userId}
+            AND status = 'SENT'
+        `;
+        counts.messages = Number(msgResult?.count ?? 0);
+      } catch {
+        counts.messages = 0;
       }
 
       return NextResponse.json(counts);

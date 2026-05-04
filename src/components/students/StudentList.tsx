@@ -137,8 +137,8 @@ export default function StudentList() {
         transition={{ duration: 0.3 }}
       >
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Students</h1>
-          <p className="text-sm text-gray-500 mt-0.5">{filteredStudents.length} students found</p>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Students</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{filteredStudents.length} students found</p>
         </div>
         <Button
           onClick={() => setShowForm(true)}
@@ -151,7 +151,7 @@ export default function StudentList() {
 
       {/* Summary Stats Bar */}
       <motion.div
-        className="flex items-center gap-4 rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 px-4 py-3"
+        className="flex items-center gap-4 rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20 border border-emerald-100 dark:border-emerald-800 px-4 py-3"
         {...fadeInUp}
         transition={{ duration: 0.3, delay: 0.08 }}
       >
@@ -160,8 +160,8 @@ export default function StudentList() {
             <Users className="h-4 w-4 text-emerald-600" />
           </div>
           <div>
-            <p className="text-lg font-bold text-gray-900">{students.length}</p>
-            <p className="text-[10px] text-gray-500 leading-none">Students</p>
+            <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{students.length}</p>
+            <p className="text-[10px] text-gray-500 dark:text-gray-400 leading-none">Students</p>
           </div>
         </div>
         <div className="h-8 w-px bg-emerald-200" />
@@ -170,8 +170,8 @@ export default function StudentList() {
             <BookOpen className="h-4 w-4 text-teal-600" />
           </div>
           <div>
-            <p className="text-lg font-bold text-gray-900">{uniqueClasses.size}</p>
-            <p className="text-[10px] text-gray-500 leading-none">Classes</p>
+            <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{uniqueClasses.size}</p>
+            <p className="text-[10px] text-gray-500 dark:text-gray-400 leading-none">Classes</p>
           </div>
         </div>
         {classFilter !== 'all' && (
@@ -182,8 +182,8 @@ export default function StudentList() {
                 <GraduationCap className="h-4 w-4 text-amber-600" />
               </div>
               <div>
-                <p className="text-lg font-bold text-gray-900">{filteredStudents.length}</p>
-                <p className="text-[10px] text-gray-500 leading-none">Showing</p>
+                <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{filteredStudents.length}</p>
+                <p className="text-[10px] text-gray-500 dark:text-gray-400 leading-none">Showing</p>
               </div>
             </div>
           </>
@@ -197,17 +197,17 @@ export default function StudentList() {
         transition={{ duration: 0.3, delay: 0.12 }}
       >
         <div className="relative flex-1">
-          <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-emerald-100/60 to-teal-100/60 pointer-events-none" />
+          <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-emerald-100/60 to-teal-100/60 dark:from-emerald-900/30 dark:to-teal-900/30 pointer-events-none" />
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500 z-10" />
           <Input
             placeholder="Search by name or admission no..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 relative z-10 border-emerald-200 focus-visible:ring-emerald-400 bg-white/80"
+            className="pl-9 relative z-10 border-emerald-200 dark:border-emerald-800 focus-visible:ring-emerald-400 bg-white/80 dark:bg-gray-800/80"
           />
         </div>
         <Select value={classFilter} onValueChange={setClassFilter}>
-          <SelectTrigger className="w-[140px] border-emerald-200">
+          <SelectTrigger className="w-[140px] border-emerald-200 dark:border-emerald-800">
             <SelectValue placeholder="All Classes" />
           </SelectTrigger>
           <SelectContent>
@@ -242,7 +242,7 @@ export default function StudentList() {
                 transition={{ duration: 0.35, delay: 0.08 * idx }}
               >
                 <Card
-                  className="border-0 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer rounded-xl"
+                  className="border-0 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer rounded-xl bg-white dark:bg-gray-800"
                   onClick={() => handleStudentClick(student)}
                 >
                   <CardContent className="p-4">
@@ -251,18 +251,18 @@ export default function StudentList() {
                         {initials}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-gray-900">{student.name}</p>
+                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{student.name}</p>
                         <div className="flex items-center gap-2 mt-1 flex-wrap">
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-gray-50 text-gray-600 border-gray-200">
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-600">
                             {student.admissionNo}
                           </Badge>
-                          <span className="text-xs text-gray-500">Roll: {student.rollNumber}</span>
+                          <span className="text-xs text-gray-500 dark:text-gray-400">Roll: {student.rollNumber}</span>
                           <Badge className={`text-[10px] px-1.5 py-0 border-0 font-medium ${classBadgeColor}`}>
                             {student.className}
                           </Badge>
                         </div>
                       </div>
-                      <ChevronRight className="h-5 w-5 text-gray-300 shrink-0" />
+                      <ChevronRight className="h-5 w-5 text-gray-300 dark:text-gray-600 shrink-0" />
                     </div>
                   </CardContent>
                 </Card>
@@ -277,17 +277,17 @@ export default function StudentList() {
           transition={{ duration: 0.4 }}
         >
           <div className="relative inline-flex items-center justify-center mb-4">
-            <div className="absolute h-24 w-24 rounded-full bg-emerald-50" />
-            <div className="absolute h-18 w-18 rounded-full bg-emerald-100/60" style={{ width: '72px', height: '72px' }} />
-            <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
-              <Users className="h-8 w-8 text-emerald-400" />
+            <div className="absolute h-24 w-24 rounded-full bg-emerald-50 dark:bg-emerald-950/30" />
+            <div className="absolute h-18 w-18 rounded-full bg-emerald-100/60 dark:bg-emerald-900/20" style={{ width: '72px', height: '72px' }} />
+            <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/30">
+              <Users className="h-8 w-8 text-emerald-400 dark:text-emerald-500" />
             </div>
           </div>
-          <p className="text-gray-700 font-semibold text-base">No students found</p>
-          <p className="text-gray-400 text-sm mt-1.5 max-w-xs mx-auto">Try adjusting your search or class filter to find students</p>
+          <p className="text-gray-700 dark:text-gray-300 font-semibold text-base">No students found</p>
+          <p className="text-gray-400 dark:text-gray-500 text-sm mt-1.5 max-w-xs mx-auto">Try adjusting your search or class filter to find students</p>
           <Button
             variant="outline"
-            className="mt-4 border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+            className="mt-4 border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
             size="sm"
             onClick={() => { setSearch(''); setClassFilter('all'); }}
           >

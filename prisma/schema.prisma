@@ -367,6 +367,38 @@ model Book {
   issues          BookIssue[]
 }
 
+// ─── Messages / Chat ──────────────────────────────────────────
+
+model Message {
+  id          String   @id @default(cuid())
+  senderId    String   // User ID
+  receiverId  String?  // User ID (null = broadcast)
+  subject     String?
+  content     String
+  priority    String   @default("NORMAL") // NORMAL, IMPORTANT, URGENT
+  status      String   @default("SENT") // SENT, READ, ARCHIVED
+  isBroadcast Boolean  @default(false) // true = sent to all
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ─── School Events / Gallery ─────────────────────────────────────
+
+model SchoolEvent {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  eventDate   DateTime
+  eventType   String   @default("CULTURAL") // CULTURAL, SPORTS, ACADEMIC, CELEBRATION, FIELD_TRIP, OTHER
+  venue       String?
+  organizer   String?
+  status      String   @default("UPCOMING") // UPCOMING, ONGOING, COMPLETED, CANCELLED
+  images      String   @default("[]") // JSON array of image URLs
+  highlights  String?  // JSON array of highlight strings
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
 // ─── Book Issues ────────────────────────────────────────────────
 
 model BookIssue {
