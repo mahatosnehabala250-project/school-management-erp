@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { PrismaClient } from '@prisma/client';
 
 function getUserFromRequest(request: Request) {
   const authHeader = request.headers.get('Authorization');
@@ -15,6 +15,8 @@ export async function GET(request: Request) {
   try {
     const auth = getUserFromRequest(request);
     if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+
+    const db = new PrismaClient();
 
     const { searchParams } = new URL(request.url);
     const month = searchParams.get('month');
@@ -36,6 +38,7 @@ export async function GET(request: Request) {
       orderBy: { startDate: 'asc' },
     });
 
+    await db.$disconnect();
     return NextResponse.json(events);
   } catch (error) {
     console.error('Calendar fetch error:', error);
@@ -49,6 +52,7 @@ export async function POST(request: Request) {
     if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     if (auth.role !== 'ADMIN') return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
 
+    const db = new PrismaClient();
     const body = await request.json();
     const { title, description, eventType, startDate, endDate, isAllDay, color } = body;
 
@@ -68,6 +72,7 @@ export async function POST(request: Request) {
       },
     });
 
+    await db.$disconnect();
     return NextResponse.json(event, { status: 201 });
   } catch (error) {
     console.error('Calendar create error:', error);

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { PrismaClient } from '@prisma/client';
 
 function getUserFromRequest(request: Request) {
   const authHeader = request.headers.get('Authorization');
@@ -16,6 +16,7 @@ export async function GET(request: Request) {
     const auth = getUserFromRequest(request);
     if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
 
+    const db = new PrismaClient();
     const { searchParams } = new URL(request.url);
     const classId = searchParams.get('classId');
 
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
         where: { userId: auth.userId },
         select: { classId: true },
       });
-      if (!student) return NextResponse.json([]);
+      if (!student) { await db.$disconnect(); return NextResponse.json([]); }
       where.classId = student.classId;
     } else if (auth.role === 'PARENT') {
       // Parents see homework for their children's classes
@@ -36,24 +37,24 @@ export async function GET(request: Request) {
         where: { userId: auth.userId },
         include: { children: { select: { classId: true } } },
       });
-      if (!parent || parent.children.length === 0) return NextResponse.json([]);
+      if (!parent || parent.children.length === 0) { await db.$disconnect(); return NextResponse.json([]); }
       where.classId = { in: parent.children.map(c => c.classId) };
     } else if (auth.role === 'TEACHER') {
       // Teachers see homework for their assigned classes
       const teacher = await db.teacherProfile.findUnique({ where: { userId: auth.userId } });
-      if (!teacher) return NextResponse.json([]);
+      if (!teacher) { await db.$disconnect(); return NextResponse.json([]); }
       if (!classId) {
         const assignments = await db.teacherClassAssignment.findMany({
           where: { teacherId: teacher.id },
           select: { classId: true },
         });
-        if (assignments.length === 0) return NextResponse.json([]);
+        if (assignments.length === 0) { await db.$disconnect(); return NextResponse.json([]); }
         where.classId = { in: assignments.map(a => a.classId) };
       } else {
         const assignment = await db.teacherClassAssignment.findFirst({
           where: { teacherId: teacher.id, classId },
         });
-        if (!assignment) return NextResponse.json({ message: 'Not authorized for this class' }, { status: 403 });
+        if (!assignment) { await db.$disconnect(); return NextResponse.json({ message: 'Not authorized for this class' }, { status: 403 }); }
         where.classId = classId;
       }
     } else if (auth.role === 'ADMIN') {
@@ -69,6 +70,7 @@ export async function GET(request: Request) {
       orderBy: { dueDate: 'asc' },
     });
 
+    await db.$disconnect();
     return NextResponse.json(homework);
   } catch (error) {
     console.error('Homework GET error:', error);
@@ -83,6 +85,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: 'Only admin or teacher can create homework' }, { status: 403 });
     }
 
+    const db = new PrismaClient();
     const body = await request.json();
     const { classId, subjectId, title, description, dueDate } = body;
 
@@ -118,6 +121,7 @@ export async function POST(request: Request) {
       },
     });
 
+    await db.$disconnect();
     return NextResponse.json(homework, { status: 201 });
   } catch (error) {
     console.error('Homework POST error:', error);

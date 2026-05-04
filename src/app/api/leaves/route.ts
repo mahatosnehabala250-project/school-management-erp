@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { PrismaClient } from '@prisma/client';
 
 function getUserFromRequest(request: Request) {
   const authHeader = request.headers.get('Authorization');
@@ -17,11 +17,12 @@ export async function GET(request: Request) {
     const auth = getUserFromRequest(request);
     if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
 
+    const db = new PrismaClient();
     let leaves;
 
     if (auth.role === 'STUDENT') {
       const profile = await db.studentProfile.findUnique({ where: { userId: auth.userId } });
-      if (!profile) return NextResponse.json([]);
+      if (!profile) { await db.$disconnect(); return NextResponse.json([]); }
       leaves = await db.leaveRequest.findMany({
         where: { studentId: profile.id },
         include: { student: { select: { user: { select: { name: true } }, rollNumber: true } } },
@@ -32,7 +33,7 @@ export async function GET(request: Request) {
         where: { userId: auth.userId },
         include: { children: { select: { id: true } } },
       });
-      if (!profile) return NextResponse.json([]);
+      if (!profile) { await db.$disconnect(); return NextResponse.json([]); }
       const childIds = profile.children.map(c => c.id);
       leaves = await db.leaveRequest.findMany({
         where: { studentId: { in: childIds } },
@@ -69,6 +70,7 @@ export async function GET(request: Request) {
       createdAt: l.createdAt,
     }));
 
+    await db.$disconnect();
     return NextResponse.json(flattened);
   } catch (error) {
     console.error('Leaves fetch error:', error);
@@ -85,6 +87,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: 'Only students and parents can request leave' }, { status: 403 });
     }
 
+    const db = new PrismaClient();
     const body = await request.json();
     const { startDate, endDate, reason } = body;
 
@@ -120,6 +123,7 @@ export async function POST(request: Request) {
       },
     });
 
+    await db.$disconnect();
     return NextResponse.json(leave, { status: 201 });
   } catch (error) {
     console.error('Leave create error:', error);

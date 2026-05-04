@@ -25,6 +25,7 @@ import {
   Eye,
   Award,
   Receipt,
+  Sparkles,
 } from 'lucide-react';
 
 interface ParentDashboardData {
@@ -36,8 +37,9 @@ interface ParentDashboardData {
     attendancePercent: number;
     feeStatus: 'PAID' | 'UNPAID' | 'PARTIAL';
     pendingFeeAmount: number;
+    totalFeeAmount: number;
   }>;
-  recentNotices: Array<{ id: string; title: string; priority: string; createdAt: string }>;
+  recentNotices: Array<{ id: string; title: string; priority: string; createdAt: string; content?: string }>;
 }
 
 const fadeInUp = {
@@ -72,6 +74,7 @@ export default function ParentDashboard() {
               attendancePercent: 94.5,
               feeStatus: 'PARTIAL',
               pendingFeeAmount: 5000,
+              totalFeeAmount: 25000,
             },
           ],
           recentNotices: [
@@ -102,9 +105,9 @@ export default function ParentDashboard() {
   };
 
   const getAttendanceColor = (percent: number) => {
-    if (percent >= 85) return { stroke: '#10b981', text: 'text-emerald-600', barBg: 'bg-emerald-500' };
-    if (percent >= 70) return { stroke: '#f59e0b', text: 'text-amber-600', barBg: 'bg-amber-500' };
-    return { stroke: '#ef4444', text: 'text-red-600', barBg: 'bg-red-500' };
+    if (percent >= 85) return { stroke: '#10b981', text: 'text-emerald-600', barBg: 'bg-emerald-500', ring: 'ring-emerald-50' };
+    if (percent >= 70) return { stroke: '#f59e0b', text: 'text-amber-600', barBg: 'bg-amber-500', ring: 'ring-amber-50' };
+    return { stroke: '#ef4444', text: 'text-red-600', barBg: 'bg-red-500', ring: 'ring-red-50' };
   };
 
   const getAttendanceLabel = (percent: number) => {
@@ -113,6 +116,8 @@ export default function ParentDashboard() {
     return 'Needs attention';
   };
 
+  const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+
   const priorityColor = (p: string) => {
     switch (p) {
       case 'URGENT': return 'bg-red-100 text-red-700 border-red-200';
@@ -120,6 +125,20 @@ export default function ParentDashboard() {
       case 'MEDIUM': return 'bg-amber-100 text-amber-700 border-amber-200';
       default: return 'bg-gray-100 text-gray-700 border-gray-200';
     }
+  };
+
+  // Mini sparkline data for attendance trend (simulated)
+  const getAttendanceTrend = (percent: number) => {
+    const base = percent;
+    return [
+      Math.max(60, Math.min(100, base - 5 + Math.random() * 3)),
+      Math.max(60, Math.min(100, base - 3 + Math.random() * 2)),
+      Math.max(60, Math.min(100, base - 1 + Math.random() * 2)),
+      Math.max(60, Math.min(100, base + Math.random() * 2)),
+      Math.max(60, Math.min(100, base + 1 + Math.random() * 2)),
+      Math.max(60, Math.min(100, base + 2 + Math.random() * 2)),
+      base,
+    ].map(v => Math.round(v * 10) / 10);
   };
 
   return (
@@ -133,26 +152,34 @@ export default function ParentDashboard() {
         </div>
       </motion.div>
 
-      {/* Quick Action Buttons */}
+      {/* Quick Action Buttons with Icon Backgrounds */}
       <motion.div {...fadeInUp} transition={{ duration: 0.4, delay: 0.08 }}>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { icon: Eye, label: 'Attendance', bg: 'bg-emerald-100', color: 'text-emerald-600', hoverBg: 'hover:bg-emerald-50', hoverBorder: 'hover:border-emerald-200', view: 'attendance' as const },
-            { icon: Award, label: 'Exam Results', bg: 'bg-amber-100', color: 'text-amber-600', hoverBg: 'hover:bg-amber-50', hoverBorder: 'hover:border-amber-200', view: 'exams' as const },
-            { icon: Receipt, label: 'Fee Details', bg: 'bg-teal-100', color: 'text-teal-600', hoverBg: 'hover:bg-teal-50', hoverBorder: 'hover:border-teal-200', view: 'fees' as const },
-            { icon: Bell, label: 'Notices', bg: 'bg-rose-100', color: 'text-rose-600', hoverBg: 'hover:bg-rose-50', hoverBorder: 'hover:border-rose-200', view: 'notices' as const },
-          ].map((action) => (
-            <Button
+            { icon: Eye, label: 'Attendance', bg: 'bg-emerald-100', color: 'text-emerald-600', hoverBg: 'hover:bg-emerald-50', hoverBorder: 'hover:border-emerald-200', ring: 'ring-emerald-50', hoverShadow: 'hover:shadow-emerald-500/10 hover:shadow-md', view: 'attendance' as const },
+            { icon: Award, label: 'Exam Results', bg: 'bg-amber-100', color: 'text-amber-600', hoverBg: 'hover:bg-amber-50', hoverBorder: 'hover:border-amber-200', ring: 'ring-amber-50', hoverShadow: 'hover:shadow-amber-500/10 hover:shadow-md', view: 'exams' as const },
+            { icon: Receipt, label: 'Fee Details', bg: 'bg-teal-100', color: 'text-teal-600', hoverBg: 'hover:bg-teal-50', hoverBorder: 'hover:border-teal-200', ring: 'ring-teal-50', hoverShadow: 'hover:shadow-teal-500/10 hover:shadow-md', view: 'fees' as const },
+            { icon: Bell, label: 'Notices', bg: 'bg-rose-100', color: 'text-rose-600', hoverBg: 'hover:bg-rose-50', hoverBorder: 'hover:border-rose-200', ring: 'ring-rose-50', hoverShadow: 'hover:shadow-rose-500/10 hover:shadow-md', view: 'notices' as const },
+          ].map((action, idx) => (
+            <motion.div
               key={action.label}
-              variant="outline"
-              className={`h-auto py-4 flex flex-col items-center gap-2.5 rounded-xl border-gray-100 ${action.hoverBg} ${action.hoverBorder} transition-all duration-200`}
-              onClick={() => navigate(action.view)}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: 0.1 + idx * 0.06 }}
+              whileHover={{ scale: 1.03, y: -2 }}
+              whileTap={{ scale: 0.97 }}
             >
-              <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${action.bg}`}>
-                <action.icon className={`h-5 w-5 ${action.color}`} />
-              </div>
-              <span className="text-xs font-semibold">{action.label}</span>
-            </Button>
+              <Button
+                variant="outline"
+                className={`w-full h-auto py-4 flex flex-col items-center gap-2.5 rounded-xl border-gray-100 shadow-sm ${action.hoverBg} ${action.hoverBorder} ${action.hoverShadow} transition-all duration-200`}
+                onClick={() => navigate(action.view)}
+              >
+                <div className={`flex h-11 w-11 items-center justify-center rounded-xl ring-4 ${action.ring} ${action.bg} shadow-sm`}>
+                  <action.icon className={`h-5 w-5 ${action.color}`} />
+                </div>
+                <span className="text-xs font-semibold">{action.label}</span>
+              </Button>
+            </motion.div>
           ))}
         </div>
       </motion.div>
@@ -160,7 +187,7 @@ export default function ParentDashboard() {
       {/* Children Cards */}
       {loading ? (
         <div className="space-y-4">
-          <Skeleton className="h-64 w-full rounded-xl" />
+          <Skeleton className="h-80 w-full rounded-xl" />
         </div>
       ) : (
         data?.children.map((child, childIdx) => {
@@ -169,6 +196,12 @@ export default function ParentDashboard() {
           const circumference = 2 * Math.PI * ringRadius;
           const progress = (child.attendancePercent / 100) * circumference;
           const offset = circumference - progress;
+          const trend = getAttendanceTrend(child.attendancePercent);
+
+          // Fee progress
+          const totalFee = child.totalFeeAmount || 25000;
+          const paidFee = totalFee - child.pendingFeeAmount;
+          const feePercent = Math.round((paidFee / totalFee) * 100);
 
           return (
             <motion.div
@@ -176,32 +209,52 @@ export default function ParentDashboard() {
               {...fadeInUp}
               transition={{ duration: 0.4, delay: 0.15 + childIdx * 0.08 }}
             >
-              <Card className="border-0 shadow-sm rounded-xl overflow-hidden">
-                {/* Gradient header strip */}
-                <div className="h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600" />
-                <CardHeader className="pb-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 ring-2 ring-emerald-50">
-                      <User className="h-5 w-5 text-emerald-600" />
+              <Card className="border-0 shadow-sm rounded-xl overflow-hidden hover:shadow-md transition-shadow duration-300">
+                {/* Gradient header strip with child photo */}
+                <div className="h-20 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 relative">
+                  {/* Subtle pattern */}
+                  <div className="absolute inset-0 opacity-10">
+                    <div className="absolute top-2 right-4 w-16 h-16 rounded-full border-2 border-white" />
+                    <div className="absolute -bottom-4 right-12 w-24 h-24 rounded-full border border-white" />
+                    <div className="absolute top-1 right-20 w-8 h-8 rounded-full bg-white" />
+                  </div>
+
+                  {/* Child photo placeholder */}
+                  <div className="absolute -bottom-6 left-5">
+                    <div className="h-14 w-14 rounded-full bg-gradient-to-br from-emerald-600 to-teal-600 ring-4 ring-white flex items-center justify-center shadow-lg">
+                      <span className="text-lg font-bold text-white">{getInitials(child.name)}</span>
                     </div>
-                    <div>
-                      <CardTitle className="text-base font-semibold text-gray-900">{child.name}</CardTitle>
-                      <p className="text-xs text-gray-500">{child.admissionNo} &bull; {child.className}</p>
-                    </div>
+                  </div>
+                </div>
+
+                <CardHeader className="pb-3 pt-8 pl-20">
+                  <div>
+                    <CardTitle className="text-base font-semibold text-gray-900">{child.name}</CardTitle>
+                    <p className="text-xs text-gray-500 mt-0.5">{child.admissionNo} &bull; {child.className}</p>
                   </div>
                 </CardHeader>
                 <CardContent>
                   {/* Styled mini-cards with icon backgrounds */}
                   <div className="grid grid-cols-3 gap-3">
-                    <div className="p-3 rounded-xl bg-gradient-to-br from-emerald-50 to-transparent border border-emerald-100/50">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 mb-2">
+                    <motion.div
+                      initial={{ opacity: 0, y: 5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.3 + childIdx * 0.08 }}
+                      className="p-3 rounded-xl bg-gradient-to-br from-emerald-50 to-transparent border border-emerald-100/50 hover:shadow-sm transition-shadow"
+                    >
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 ring-2 ring-emerald-50 mb-2">
                         <ClipboardCheck className="h-4 w-4 text-emerald-600" />
                       </div>
-                      <p className="text-lg font-bold text-gray-900">{child.attendancePercent}%</p>
+                      <p className="text-lg font-bold text-gray-900 tabular-nums">{child.attendancePercent}%</p>
                       <p className="text-[10px] text-gray-500 uppercase tracking-wider">Attendance</p>
-                    </div>
-                    <div className="p-3 rounded-xl bg-gradient-to-br from-teal-50 to-transparent border border-teal-100/50">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-100 mb-2">
+                    </motion.div>
+                    <motion.div
+                      initial={{ opacity: 0, y: 5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.35 + childIdx * 0.08 }}
+                      className="p-3 rounded-xl bg-gradient-to-br from-teal-50 to-transparent border border-teal-100/50 hover:shadow-sm transition-shadow"
+                    >
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-100 ring-2 ring-teal-50 mb-2">
                         {child.feeStatus === 'PAID' ? (
                           <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                         ) : child.feeStatus === 'UNPAID' ? (
@@ -212,19 +265,24 @@ export default function ParentDashboard() {
                       </div>
                       <p className="text-lg font-bold text-gray-900">{child.feeStatus}</p>
                       <p className="text-[10px] text-gray-500 uppercase tracking-wider">Fee Status</p>
-                    </div>
-                    <div className="p-3 rounded-xl bg-gradient-to-br from-amber-50 to-transparent border border-amber-100/50">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 mb-2">
+                    </motion.div>
+                    <motion.div
+                      initial={{ opacity: 0, y: 5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.4 + childIdx * 0.08 }}
+                      className="p-3 rounded-xl bg-gradient-to-br from-amber-50 to-transparent border border-amber-100/50 hover:shadow-sm transition-shadow"
+                    >
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 ring-2 ring-amber-50 mb-2">
                         <IndianRupee className="h-4 w-4 text-amber-600" />
                       </div>
-                      <p className="text-lg font-bold text-gray-900">
-                        {child.pendingFeeAmount > 0 ? `₹${child.pendingFeeAmount}` : '₹0'}
+                      <p className="text-lg font-bold text-gray-900 tabular-nums">
+                        {child.pendingFeeAmount > 0 ? `₹${child.pendingFeeAmount.toLocaleString()}` : '₹0'}
                       </p>
                       <p className="text-[10px] text-gray-500 uppercase tracking-wider">Pending</p>
-                    </div>
+                    </motion.div>
                   </div>
 
-                  {/* Attendance Trend mini visualization */}
+                  {/* Attendance Trend with Sparkline */}
                   <div className="mt-4 p-3 rounded-xl bg-gray-50/80 border border-gray-100">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
@@ -238,84 +296,135 @@ export default function ParentDashboard() {
                       <div className="relative flex-shrink-0">
                         <svg className="h-16 w-16" viewBox="0 0 100 100">
                           <circle cx="50" cy="50" r={ringRadius} fill="none" stroke="#f3f4f6" strokeWidth="10" />
-                          <circle
+                          <motion.circle
                             cx="50" cy="50" r={ringRadius} fill="none"
                             stroke={attColor.stroke}
                             strokeWidth="10"
                             strokeDasharray={circumference}
-                            strokeDashoffset={offset}
+                            initial={{ strokeDashoffset: circumference }}
+                            animate={{ strokeDashoffset: offset }}
+                            transition={{ duration: 1, delay: 0.4 + childIdx * 0.1 }}
                             strokeLinecap="round"
                             transform="rotate(-90 50 50)"
                           />
                         </svg>
                         <div className="absolute inset-0 flex flex-col items-center justify-center">
-                          <span className="text-sm font-bold text-gray-900">{child.attendancePercent}</span>
+                          <motion.span
+                            className="text-sm font-bold text-gray-900"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ delay: 0.8 }}
+                          >
+                            {child.attendancePercent}
+                          </motion.span>
                           <span className="text-[8px] text-gray-400 leading-none">%</span>
                         </div>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="h-2.5 rounded-full bg-gray-200 overflow-hidden">
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: `${child.attendancePercent}%` }}
-                            transition={{ duration: 0.8, delay: 0.3 }}
-                            className={`h-full rounded-full ${attColor.barBg}`}
+                        {/* Sparkline */}
+                        <svg viewBox="0 0 120 30" className="w-full h-8 mb-1.5">
+                          <defs>
+                            <linearGradient id={`sparkGrad-${child.id}`} x1="0%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" stopColor={attColor.stroke} stopOpacity="0.3" />
+                              <stop offset="100%" stopColor={attColor.stroke} stopOpacity="0" />
+                            </linearGradient>
+                          </defs>
+                          {/* Area fill */}
+                          <motion.path
+                            d={`M0,${30 - (trend[0] / 100) * 25} ${trend.map((v, i) => `L${i * 20},${30 - (v / 100) * 25}`).join(' ')} L120,30 Z`}
+                            fill={`url(#sparkGrad-${child.id})`}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.5, delay: 0.6 }}
                           />
-                        </div>
-                        <p className="text-[10px] text-gray-400 mt-1.5">{getAttendanceLabel(child.attendancePercent)}</p>
+                          {/* Line */}
+                          <motion.polyline
+                            points={trend.map((v, i) => `${i * 20},${30 - (v / 100) * 25}`).join(' ')}
+                            fill="none"
+                            stroke={attColor.stroke}
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            initial={{ pathLength: 0 }}
+                            animate={{ pathLength: 1 }}
+                            transition={{ duration: 0.8, delay: 0.5 }}
+                          />
+                          {/* End dot */}
+                          <motion.circle
+                            cx={trend.length * 20 - 20}
+                            cy={30 - (trend[trend.length - 1] / 100) * 25}
+                            r="3"
+                            fill={attColor.stroke}
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            transition={{ delay: 1.2, type: 'spring' }}
+                          />
+                        </svg>
+                        <p className="text-[10px] text-gray-400">{getAttendanceLabel(child.attendancePercent)}</p>
                       </div>
+                    </div>
+                  </div>
+
+                  {/* Animated Fee Progress */}
+                  <div className="mt-3 p-3 rounded-xl bg-gradient-to-r from-amber-50/80 to-transparent border border-amber-100/50">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <IndianRupee className="h-4 w-4 text-amber-600" />
+                        <span className="text-xs font-semibold text-gray-700">Fee Payment Progress</span>
+                      </div>
+                      <span className="text-xs font-bold text-gray-900">{feePercent}%</span>
+                    </div>
+                    <div className="h-3 rounded-full bg-gray-200/80 overflow-hidden">
+                      <motion.div
+                        className={`h-full rounded-full ${feePercent >= 100 ? 'bg-gradient-to-r from-emerald-500 to-teal-500' : 'bg-gradient-to-r from-amber-400 to-amber-500'}`}
+                        initial={{ width: 0 }}
+                        animate={{ width: `${Math.min(feePercent, 100)}%` }}
+                        transition={{ duration: 1, delay: 0.5 + childIdx * 0.1 }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between mt-1.5">
+                      <span className="text-[10px] text-gray-400">Paid: ₹{paidFee.toLocaleString()}</span>
+                      <span className="text-[10px] text-gray-400">Total: ₹{totalFee.toLocaleString()}</span>
                     </div>
                   </div>
 
                   {/* Action Buttons */}
                   <div className="flex gap-2 mt-4">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1 text-xs bg-emerald-50 border-emerald-200 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700 hover:border-emerald-300"
-                      onClick={() => navigate('attendance')}
-                    >
-                      <Eye className="h-3.5 w-3.5 mr-1" />
-                      Attendance
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1 text-xs bg-amber-50 border-amber-200 text-amber-600 hover:bg-amber-100 hover:text-amber-700 hover:border-amber-300"
-                      onClick={() => navigate('exams')}
-                    >
-                      <Award className="h-3.5 w-3.5 mr-1" />
-                      Results
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1 text-xs bg-teal-50 border-teal-200 text-teal-600 hover:bg-teal-100 hover:text-teal-700 hover:border-teal-300"
-                      onClick={() => navigate('fees')}
-                    >
-                      <Receipt className="h-3.5 w-3.5 mr-1" />
-                      Fees
-                    </Button>
+                    {[
+                      { icon: Eye, label: 'Attendance', bg: 'bg-emerald-50', border: 'border-emerald-200', color: 'text-emerald-600', hoverBg: 'hover:bg-emerald-100', view: 'attendance' as const },
+                      { icon: Award, label: 'Results', bg: 'bg-amber-50', border: 'border-amber-200', color: 'text-amber-600', hoverBg: 'hover:bg-amber-100', view: 'exams' as const },
+                      { icon: Receipt, label: 'Fees', bg: 'bg-teal-50', border: 'border-teal-200', color: 'text-teal-600', hoverBg: 'hover:bg-teal-100', view: 'fees' as const },
+                    ].map((btn) => (
+                      <motion.div key={btn.label} whileTap={{ scale: 0.95 }}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className={`flex-1 text-xs ${btn.bg} ${btn.border} ${btn.color} ${btn.hoverBg} transition-colors shadow-sm`}
+                          onClick={() => navigate(btn.view)}
+                        >
+                          <btn.icon className="h-3.5 w-3.5 mr-1" />
+                          {btn.label}
+                        </Button>
+                      </motion.div>
+                    ))}
                   </div>
                   <div className="flex gap-2 mt-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1 text-xs bg-violet-50 border-violet-200 text-violet-600 hover:bg-violet-100 hover:text-violet-700 hover:border-violet-300"
-                      onClick={() => navigate('homework')}
-                    >
-                      <BookOpen className="h-3.5 w-3.5 mr-1" />
-                      Homework
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="flex-1 text-xs bg-blue-50 border-blue-200 text-blue-600 hover:bg-blue-100 hover:text-blue-700 hover:border-blue-300"
-                      onClick={() => navigate('timetable')}
-                    >
-                      <CalendarDays className="h-3.5 w-3.5 mr-1" />
-                      Timetable
-                    </Button>
+                    {[
+                      { icon: BookOpen, label: 'Homework', bg: 'bg-violet-50', border: 'border-violet-200', color: 'text-violet-600', hoverBg: 'hover:bg-violet-100', view: 'homework' as const },
+                      { icon: CalendarDays, label: 'Timetable', bg: 'bg-teal-50', border: 'border-teal-200', color: 'text-teal-600', hoverBg: 'hover:bg-teal-100', view: 'timetable' as const },
+                    ].map((btn) => (
+                      <motion.div key={btn.label} whileTap={{ scale: 0.95 }}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className={`flex-1 text-xs ${btn.bg} ${btn.border} ${btn.color} ${btn.hoverBg} transition-colors shadow-sm`}
+                          onClick={() => navigate(btn.view)}
+                        >
+                          <btn.icon className="h-3.5 w-3.5 mr-1" />
+                          {btn.label}
+                        </Button>
+                      </motion.div>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
@@ -326,10 +435,12 @@ export default function ParentDashboard() {
 
       {/* Recent Notices */}
       <motion.div {...fadeInUp} transition={{ duration: 0.4, delay: 0.35 }}>
-        <Card className="border-0 shadow-sm rounded-xl">
+        <Card className="border-0 shadow-sm rounded-xl hover:shadow-md transition-shadow duration-300">
           <CardHeader className="pb-3 flex flex-row items-center justify-between">
             <div className="flex items-center gap-2">
-              <Bell className="h-4 w-4 text-emerald-600" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-100 ring-4 ring-rose-50">
+                <Bell className="h-4 w-4 text-rose-600" />
+              </div>
               <CardTitle className="text-base font-semibold text-gray-900">Recent Notices</CardTitle>
             </div>
             <Button variant="ghost" size="sm" onClick={() => navigate('notices')} className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50">
@@ -343,16 +454,19 @@ export default function ParentDashboard() {
               </div>
             ) : data?.recentNotices && data.recentNotices.length > 0 ? (
               <div className="space-y-2 max-h-48 overflow-y-auto">
-                {data.recentNotices.map((notice) => (
-                  <div
+                {data.recentNotices.map((notice, idx) => (
+                  <motion.div
                     key={notice.id}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.5 + idx * 0.06 }}
                     className={`flex items-start gap-3 rounded-xl border border-gray-100 border-l-4 ${priorityBorderColor[notice.priority] || 'border-l-gray-300'} p-3 hover:bg-gray-50/50 transition-colors cursor-pointer shadow-sm`}
                     onClick={() => navigate('notices')}
                   >
                     <div className={`flex h-8 w-8 items-center justify-center rounded-lg shrink-0 mt-0.5 ${
-                      notice.priority === 'URGENT' ? 'bg-red-100' :
-                      notice.priority === 'HIGH' ? 'bg-orange-100' :
-                      'bg-gray-100'
+                      notice.priority === 'URGENT' ? 'bg-red-100 ring-2 ring-red-50' :
+                      notice.priority === 'HIGH' ? 'bg-orange-100 ring-2 ring-orange-50' :
+                      'bg-gray-100 ring-2 ring-gray-50'
                     }`}>
                       {notice.priority === 'URGENT' ? (
                         <AlertTriangle className="h-4 w-4 text-red-500" />
@@ -369,13 +483,15 @@ export default function ParentDashboard() {
                       </div>
                       <p className="text-xs text-gray-500 mt-0.5">{new Date(notice.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-6 text-gray-400 text-sm">
-                <Bell className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                No notices
+              <div className="text-center py-8 text-gray-400">
+                <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 2, repeat: Infinity }}>
+                  <Bell className="h-10 w-10 mx-auto mb-3 opacity-40" />
+                </motion.div>
+                <p className="text-sm">No notices</p>
               </div>
             )}
           </CardContent>

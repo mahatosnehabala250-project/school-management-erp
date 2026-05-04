@@ -30,6 +30,7 @@ import ProfilePage from '@/components/profile/ProfilePage';
 import LeaveBoard from '@/components/leaves/LeaveBoard';
 import CalendarView from '@/components/calendar/CalendarView';
 import TeacherList from '@/components/teachers/TeacherList';
+import SettingsPage from '@/components/settings/SettingsPage';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -88,9 +89,12 @@ function ViewRenderer() {
   // Calendar
   if (currentView === 'calendar') return <CalendarView />;
 
+  // Settings
+  if (currentView === 'settings') return <SettingsPage />;
+
   return (
     <div className="flex items-center justify-center p-8">
-      <p className="text-gray-500">Page not found</p>
+      <p className="text-gray-500 dark:text-gray-400">Page not found</p>
     </div>
   );
 }
@@ -101,7 +105,7 @@ export default function AppShell() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-950">
       <Header />
       <div className="flex-1 flex">
         <Sidebar />
