@@ -1,0 +1,93 @@
+'use client';
+
+import { useStore, UserRole } from '@/store';
+import Header from './Header';
+import MobileNav from './MobileNav';
+import Sidebar from './Sidebar';
+
+// Dashboard views
+import AdminDashboard from '@/components/dashboard/AdminDashboard';
+import TeacherDashboard from '@/components/dashboard/TeacherDashboard';
+import ParentDashboard from '@/components/dashboard/ParentDashboard';
+import StudentDashboard from '@/components/dashboard/StudentDashboard';
+
+// Module views
+import StudentList from '@/components/students/StudentList';
+import StudentProfile from '@/components/students/StudentProfile';
+import AttendanceMarking from '@/components/attendance/AttendanceMarking';
+import AttendanceHistory from '@/components/attendance/AttendanceHistory';
+import AttendanceSummary from '@/components/attendance/AttendanceSummary';
+import ExamList from '@/components/exams/ExamList';
+import MarkEntry from '@/components/exams/MarkEntry';
+import ReportCard from '@/components/exams/ReportCard';
+import FeeDashboard from '@/components/fees/FeeDashboard';
+import FeePaymentList from '@/components/fees/FeePaymentList';
+import FeeStructureList from '@/components/fees/FeeStructureList';
+import NoticeBoard from '@/components/notices/NoticeBoard';
+
+import { Skeleton } from '@/components/ui/skeleton';
+
+function ViewRenderer() {
+  const { currentView, user } = useStore();
+
+  if (!user) return null;
+
+  // Dashboard
+  if (currentView === 'dashboard') {
+    switch (user.role) {
+      case 'ADMIN': return <AdminDashboard />;
+      case 'TEACHER': return <TeacherDashboard />;
+      case 'PARENT': return <ParentDashboard />;
+      case 'STUDENT': return <StudentDashboard />;
+    }
+  }
+
+  // Students
+  if (currentView === 'students') return <StudentList />;
+  if (currentView === 'student-profile') return <StudentProfile />;
+
+  // Attendance
+  if (currentView === 'attendance') return <AttendanceMarking />;
+  if (currentView === 'attendance-history') return <AttendanceHistory />;
+  if (currentView === 'attendance-summary') return <AttendanceSummary />;
+
+  // Exams
+  if (currentView === 'exams') return <ExamList />;
+  if (currentView === 'exam-marks') return <MarkEntry />;
+  if (currentView === 'report-card') return <ReportCard />;
+
+  // Fees
+  if (currentView === 'fees') return <FeeDashboard />;
+  if (currentView === 'fee-payments') return <FeePaymentList />;
+  if (currentView === 'fee-structures') return <FeeStructureList />;
+
+  // Notices
+  if (currentView === 'notices') return <NoticeBoard />;
+
+  return (
+    <div className="flex items-center justify-center p-8">
+      <p className="text-gray-500">Page not found</p>
+    </div>
+  );
+}
+
+export default function AppShell() {
+  const { user } = useStore();
+
+  if (!user) return null;
+
+  return (
+    <div className="min-h-screen flex flex-col bg-gray-50">
+      <Header />
+      <div className="flex-1 flex">
+        <Sidebar />
+        <main className="flex-1 md:ml-64 pb-20 md:pb-6">
+          <div className="p-4 md:p-6">
+            <ViewRenderer />
+          </div>
+        </main>
+      </div>
+      <MobileNav />
+    </div>
+  );
+}

@@ -1,0 +1,204 @@
+import { db } from '@/lib/db';
+import { hashPassword } from '@/lib/auth';
+
+async function seed() {
+  console.log('🌱 Seeding database...');
+
+  // Clear existing data
+  const tables = ['Attendance', 'Mark', 'Exam', 'FeePayment', 'FeeStructure', 'Notice', 'ClassSubject', 'TeacherClassAssignment', 'StudentProfile', 'ParentProfile', 'TeacherProfile', 'User', 'Subject', 'Class'];
+  for (const t of tables) {
+    try { await (db as any)[t.toLowerCase()].deleteMany(); } catch {}
+  }
+
+  // ─── Classes ──────────────────────────────────────────────
+  const classes = await Promise.all([
+    db.class.create({ data: { name: 'Class 8', section: 'A', grade: 8, room: 'Room 101' } }),
+    db.class.create({ data: { name: 'Class 9', section: 'A', grade: 9, room: 'Room 201' } }),
+    db.class.create({ data: { name: 'Class 10', section: 'A', grade: 10, room: 'Room 301' } }),
+  ]);
+
+  // ─── Subjects ─────────────────────────────────────────────
+  const subjectData = [
+    { name: 'Mathematics', code: 'MATH' },
+    { name: 'Science', code: 'SCI' },
+    { name: 'English', code: 'ENG' },
+    { name: 'Hindi', code: 'HIN' },
+    { name: 'Social Studies', code: 'SST' },
+  ];
+  const subjects = await Promise.all(subjectData.map(s => db.subject.create({ data: s })));
+
+  // Assign subjects to classes
+  for (const cls of classes) {
+    for (const sub of subjects) {
+      await db.classSubject.create({ data: { classId: cls.id, subjectId: sub.id } });
+    }
+  }
+
+  // ─── Users ────────────────────────────────────────────────
+  const adminPass = await hashPassword('admin123');
+  const admin = await db.user.create({
+    data: { email: 'admin@school.com', password: adminPass, name: 'Dr. Rajesh Kumar', phone: '+91 98765 43210', role: 'ADMIN' },
+  });
+
+  // Teachers
+  const t1Pass = await hashPassword('teacher123');
+  const t1User = await db.user.create({
+    data: { email: 'priya@school.com', password: t1Pass, name: 'Priya Sharma', phone: '+91 98765 43211', role: 'TEACHER' },
+  });
+  const t1 = await db.teacherProfile.create({
+    data: { userId: t1User.id, employeeId: 'TCH001', qualification: 'M.Sc Mathematics, B.Ed', specialization: 'Mathematics' },
+  });
+
+  const t2Pass = await hashPassword('teacher123');
+  const t2User = await db.user.create({
+    data: { email: 'amit@school.com', password: t2Pass, name: 'Amit Verma', phone: '+91 98765 43212', role: 'TEACHER' },
+  });
+  const t2 = await db.teacherProfile.create({
+    data: { userId: t2User.id, employeeId: 'TCH002', qualification: 'M.A English, B.Ed', specialization: 'English' },
+  });
+
+  await Promise.all([
+    db.teacherClassAssignment.create({ data: { teacherId: t1.id, classId: classes[0].id, isClassTeacher: true } }),
+    db.teacherClassAssignment.create({ data: { teacherId: t1.id, classId: classes[2].id } }),
+    db.teacherClassAssignment.create({ data: { teacherId: t2.id, classId: classes[1].id, isClassTeacher: true } }),
+    db.teacherClassAssignment.create({ data: { teacherId: t2.id, classId: classes[0].id } }),
+  ]);
+
+  // Parents
+  const parentData = [
+    { email: 'suresh@mail.com', name: 'Suresh Patel', phone: '+91 87654 32100', occupation: 'Business Owner', address: '45 MG Road' },
+    { email: 'meena@mail.com', name: 'Meena Devi', phone: '+91 87654 32101', occupation: 'Teacher', address: '78 Lake View' },
+    { email: 'vikram@mail.com', name: 'Vikram Singh', phone: '+91 87654 32102', occupation: 'Engineer', address: '12 Park Street' },
+    { email: 'anita@mail.com', name: 'Anita Joshi', phone: '+91 87654 32103', occupation: 'Doctor', address: '90 Hill Road' },
+  ];
+  const pPass = await hashPassword('parent123');
+  const parents = await Promise.all(
+    parentData.map(p =>
+      db.user.create({ data: { email: p.email, name: p.name, phone: p.phone, password: pPass, role: 'PARENT' } }).then(u =>
+        db.parentProfile.create({ data: { userId: u.id, occupation: p.occupation, address: p.address } })
+      )
+    )
+  );
+
+  // Students
+  const studentInfo = [
+    { name: 'Aarav Patel', adm: 'ADM001', roll: '1', gender: 'MALE', dob: '2010-05-15', cls: 0, par: 0 },
+    { name: 'Priya Patel', adm: 'ADM002', roll: '2', gender: 'FEMALE', dob: '2010-08-22', cls: 0, par: 0 },
+    { name: 'Rohit Kumar', adm: 'ADM003', roll: '1', gender: 'MALE', dob: '2009-03-10', cls: 1, par: 1 },
+    { name: 'Sneha Kumari', adm: 'ADM004', roll: '2', gender: 'FEMALE', dob: '2009-11-05', cls: 1, par: 1 },
+    { name: 'Arjun Singh', adm: 'ADM005', roll: '1', gender: 'MALE', dob: '2008-01-20', cls: 2, par: 2 },
+    { name: 'Kavya Sharma', adm: 'ADM006', roll: '2', gender: 'FEMALE', dob: '2008-07-14', cls: 2, par: 2 },
+    { name: 'Rahul Joshi', adm: 'ADM007', roll: '3', gender: 'MALE', dob: '2008-12-03', cls: 2, par: 3 },
+    { name: 'Neha Joshi', adm: 'ADM008', roll: '4', gender: 'FEMALE', dob: '2010-04-18', cls: 0, par: 3 },
+  ];
+
+  const sPass = await hashPassword('student123');
+  const students = await Promise.all(
+    studentInfo.map(s =>
+      db.user.create({
+        data: { email: `${s.adm.toLowerCase()}@school.com`, password: sPass, name: s.name, role: 'STUDENT' },
+      }).then(u =>
+        db.studentProfile.create({
+          data: {
+            userId: u.id, admissionNo: s.adm, rollNumber: s.roll,
+            dateOfBirth: new Date(s.dob), gender: s.gender,
+            classId: classes[s.cls].id, parentId: parents[s.par].id,
+          },
+        })
+      )
+    )
+  );
+
+  // ─── Attendance (last 10 weekdays only) ──────────────────
+  const attendanceData: { studentId: string; date: Date; status: string; markedBy: string }[] = [];
+  const today = new Date();
+  let dayCount = 0;
+  for (let i = 0; i < 20 && dayCount < 10; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    if (d.getDay() === 0 || d.getDay() === 6) continue;
+    dayCount++;
+    const dateStr = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    for (const student of students) {
+      const rand = Math.random();
+      attendanceData.push({
+        studentId: student.id,
+        date: dateStr,
+        status: rand > 0.15 ? 'PRESENT' : rand > 0.05 ? 'LATE' : 'ABSENT',
+        markedBy: t1User.id,
+      });
+    }
+  }
+  await db.attendance.createMany({ data: attendanceData });
+
+  // ─── Exams & Marks ────────────────────────────────────────
+  for (const cls of classes) {
+    const classStudents = students.filter(s => s.classId === cls.id);
+    for (const examName of ['Mid-Term 2025', 'Unit Test 1']) {
+      const maxM = examName.includes('Mid') ? 100 : 25;
+      for (const sub of subjects) {
+        const exam = await db.exam.create({
+          data: { name: examName, type: examName.includes('Mid') ? 'MIDTERM' : 'UNIT_TEST', classId: cls.id, subjectId: sub.id, date: new Date('2025-01-15'), maxMarks: maxM },
+        });
+        const marksData = classStudents.map(student => ({
+          examId: exam.id,
+          studentId: student.id,
+          marksObtained: Math.min(Math.floor(Math.random() * maxM * 0.5) + Math.floor(maxM * 0.4), maxM),
+          remarks: 'Good',
+        }));
+        await db.mark.createMany({ data: marksData });
+      }
+    }
+  }
+
+  // ─── Fee Structures ───────────────────────────────────────
+  const feeData = classes.flatMap(cls => [
+    { name: 'Tuition Fee', classId: cls.id, amount: 5000, frequency: 'MONTHLY' },
+    { name: 'Lab Fee', classId: cls.id, amount: 1000, frequency: 'MONTHLY' },
+  ]);
+  await db.feeStructure.createMany({ data: feeData });
+
+  const feeStructures = await db.feeStructure.findMany();
+  const paymentData = [];
+  for (const student of students) {
+    const studentFees = feeStructures.filter(f => f.classId === student.classId);
+    for (const fee of studentFees) {
+      const status = Math.random() > 0.3 ? 'PAID' as const : 'UNPAID' as const;
+      const dueDate = new Date('2025-02-15');
+      paymentData.push({
+        studentId: student.id,
+        feeStructureId: fee.id,
+        amount: fee.amount,
+        dueDate,
+        paidDate: status === 'PAID' ? dueDate : null,
+        status,
+        paymentMethod: status === 'PAID' ? 'CASH' : null,
+        receiptNo: status === 'PAID' ? `RCP${Math.floor(Math.random() * 10000)}` : null,
+      });
+    }
+  }
+  await db.feePayment.createMany({ data: paymentData });
+
+  // ─── Notices ──────────────────────────────────────────────
+  const noticeData = [
+    { title: 'Welcome to New Academic Year!', content: 'We are excited to welcome all students and parents to the 2025-26 academic year. Classes begin on April 1st.', priority: 'HIGH', targetAudience: 'ALL' },
+    { title: 'Parent-Teacher Meeting', content: 'The monthly PTM is scheduled for Saturday, March 15th from 10:00 AM to 1:00 PM. All parents are requested to attend.', priority: 'MEDIUM', targetAudience: 'PARENTS' },
+    { title: 'Annual Sports Day', content: 'Annual Sports Day will be held on March 20th. All students must report by 8:00 AM in sports uniform.', priority: 'MEDIUM', targetAudience: 'ALL' },
+    { title: 'Holiday Notice - Holi', content: 'School will remain closed on March 14th and 15th for Holi celebrations.', priority: 'HIGH', targetAudience: 'ALL' },
+    { title: 'Fee Payment Reminder', content: 'Parents are reminded to pay the pending fees for February before March 10th to avoid late charges.', priority: 'URGENT', targetAudience: 'PARENTS' },
+    { title: 'Science Exhibition', content: 'The annual Science Exhibition will be held on March 25th. Submit project ideas to your class teacher by March 18th.', priority: 'MEDIUM', targetAudience: 'ALL' },
+  ];
+  await db.notice.createMany({
+    data: noticeData.map(n => ({ title: n.title, content: n.content, priority: n.priority, targetAudience: n.targetAudience, authorId: admin.id })),
+  });
+
+  console.log('✅ Seed completed!');
+  console.log('\n─── Login Credentials ────');
+  console.log('Admin:   admin@school.com  / admin123');
+  console.log('Teacher: priya@school.com  / teacher123');
+  console.log('Teacher: amit@school.com   / teacher123');
+  console.log('Parent:  suresh@mail.com   / parent123');
+  console.log('Student: adm001@school.com / student123');
+}
+
+seed().catch(e => { console.error('Seed failed:', e.message); process.exit(1); }).finally(() => process.exit(0));

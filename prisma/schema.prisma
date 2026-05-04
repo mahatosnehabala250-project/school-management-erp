@@ -1,0 +1,242 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Users & Authentication ───────────────────────────────────────
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  password      String
+  name          String
+  phone         String?
+  role          String   @default("STUDENT") // ADMIN, TEACHER, PARENT, STUDENT
+  avatar        String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  teacherProfile  TeacherProfile?
+  parentProfile   ParentProfile?
+  studentProfile  StudentProfile?
+  notices         Notice[]
+}
+
+// ─── Teacher Profile ──────────────────────────────────────────────
+
+model TeacherProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employeeId    String   @unique
+  qualification String?
+  specialization String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  classAssignments TeacherClassAssignment[]
+}
+
+// ─── Classes & Sections ───────────────────────────────────────────
+
+model Class {
+  id          String   @id @default(cuid())
+  name        String   // e.g. "Class 10"
+  section     String   // e.g. "A"
+  grade       Int      // numeric grade for sorting, e.g. 10
+  room        String?
+  capacity    Int      @default(40)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  students          StudentProfile[]
+  teacherAssignments TeacherClassAssignment[]
+  classSubjects     ClassSubject[]
+  exams             Exam[]
+  feeStructures     FeeStructure[]
+}
+
+// ─── Teacher-Class Assignment (Many-to-Many) ──────────────────────
+
+model TeacherClassAssignment {
+  id            String   @id @default(cuid())
+  teacherId     String
+  teacher       TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  classId       String
+  class         Class          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  isClassTeacher Boolean  @default(false) // true = homeroom teacher
+  createdAt     DateTime @default(now())
+
+  @@unique([teacherId, classId])
+}
+
+// ─── Parent Profile ───────────────────────────────────────────────
+
+model ParentProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  occupation  String?
+  address     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  children    StudentProfile[]
+}
+
+// ─── Student Profile ──────────────────────────────────────────────
+
+model StudentProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rollNumber    String
+  admissionNo   String   @unique
+  dateOfBirth   DateTime
+  gender        String   @default("MALE") // MALE, FEMALE, OTHER
+  address       String?
+  bloodGroup    String?
+  parentId      String?
+  parent        ParentProfile? @relation(fields: [parentId], references: [id], onDelete: SetNull)
+  classId       String
+  class         Class     @relation(fields: [classId], references: [id])
+  admissionDate DateTime @default(now())
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  attendance    Attendance[]
+  marks         Mark[]
+  feePayments   FeePayment[]
+}
+
+// ─── Subjects ─────────────────────────────────────────────────────
+
+model Subject {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  createdAt DateTime @default(now())
+
+  classSubjects ClassSubject[]
+  exams         Exam[]
+}
+
+// ─── Class-Subject Assignment ─────────────────────────────────────
+
+model ClassSubject {
+  id          String   @id @default(cuid())
+  classId     String
+  class       Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId   String
+  subject     Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([classId, subjectId])
+}
+
+// ─── Attendance ───────────────────────────────────────────────────
+
+model Attendance {
+  id        String   @id @default(cuid())
+  studentId String
+  student   StudentProfile @relation(fields: [studentId], references: [id])
+  date      DateTime
+  status    String   @default("PRESENT") // PRESENT, ABSENT, LATE
+  markedBy  String   // User ID of teacher who marked
+  createdAt DateTime @default(now())
+
+  @@unique([studentId, date])
+}
+
+// ─── Exams ────────────────────────────────────────────────────────
+
+model Exam {
+  id          String   @id @default(cuid())
+  name        String   // e.g. "Mid-Term 2025"
+  type        String   @default("MIDTERM") // MIDTERM, FINAL, UNIT_TEST, QUIZ
+  classId     String
+  class       Class    @relation(fields: [classId], references: [id])
+  subjectId   String
+  subject     Subject  @relation(fields: [subjectId], references: [id])
+  date        DateTime
+  maxMarks    Int      @default(100)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  marks       Mark[]
+}
+
+// ─── Marks / Grades ───────────────────────────────────────────────
+
+model Mark {
+  id            String   @id @default(cuid())
+  examId        String
+  exam          Exam           @relation(fields: [examId], references: [id])
+  studentId     String
+  student       StudentProfile @relation(fields: [studentId], references: [id])
+  marksObtained Int
+  remarks       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([examId, studentId])
+}
+
+// ─── Fee Structure ────────────────────────────────────────────────
+
+model FeeStructure {
+  id          String   @id @default(cuid())
+  name        String   // e.g. "Tuition Fee", "Lab Fee"
+  description String?
+  classId     String
+  class       Class    @relation(fields: [classId], references: [id])
+  amount      Float
+  frequency   String   @default("MONTHLY") // MONTHLY, QUARTERLY, YEARLY, ONE_TIME
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  payments    FeePayment[]
+}
+
+// ─── Fee Payments ─────────────────────────────────────────────────
+
+model FeePayment {
+  id              String   @id @default(cuid())
+  studentId       String
+  student         StudentProfile @relation(fields: [studentId], references: [id])
+  feeStructureId  String
+  feeStructure    FeeStructure   @relation(fields: [feeStructureId], references: [id])
+  amount          Float
+  dueDate         DateTime
+  paidDate        DateTime?
+  status          String   @default("UNPAID") // PAID, UNPAID, PARTIAL
+  paymentMethod   String?  // CASH, UPI, BANK_TRANSFER, ONLINE
+  receiptNo       String?
+  remarks         String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// ─── Notices / Communication ──────────────────────────────────────
+
+model Notice {
+  id             String   @id @default(cuid())
+  title          String
+  content        String
+  priority       String   @default("MEDIUM") // LOW, MEDIUM, HIGH, URGENT
+  targetAudience String   @default("ALL") // ALL, TEACHERS, PARENTS, STUDENTS
+  authorId       String
+  author         User     @relation(fields: [authorId], references: [id])
+  isPublished    Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
