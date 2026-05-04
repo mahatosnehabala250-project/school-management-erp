@@ -17,11 +17,30 @@ export async function GET(request: Request) {
     if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
 
     const { searchParams } = new URL(request.url);
-    const classId = searchParams.get('classId');
+    let classId = searchParams.get('classId');
     const day = searchParams.get('day');
 
+    // Auto-resolve classId for students and parents
     if (!classId) {
-      return NextResponse.json({ message: 'classId is required' }, { status: 400 });
+      if (auth.role === 'STUDENT') {
+        const student = await db.studentProfile.findUnique({
+          where: { userId: auth.userId },
+          select: { classId: true },
+        });
+        classId = student?.classId || null;
+      } else if (auth.role === 'PARENT') {
+        const child = await db.studentProfile.findFirst({
+          where: { parentId: { in: (await db.parentProfile.findMany({ where: { userId: auth.userId }, select: { id: true } })).map(p => p.id) } },
+          select: { classId: true },
+        });
+        classId = child?.classId || null;
+      }
+    }
+
+    if (!classId) {
+      // For admin/teacher without classId, return available classes
+      const classes = await db.class.findMany({ where: { isActive: true }, orderBy: [{ grade: 'asc' }, { section: 'asc' }] });
+      return NextResponse.json({ classes, slots: [] });
     }
 
     // For students and parents, verify they have access to this class
@@ -42,8 +61,10 @@ export async function GET(request: Request) {
         return NextResponse.json({ message: 'Not authorized' }, { status: 403 });
       }
     } else if (auth.role === 'TEACHER') {
+      const teacher = await db.teacherProfile.findUnique({ where: { userId: auth.userId } });
+      if (!teacher) return NextResponse.json({ message: 'Not authorized' }, { status: 403 });
       const assignment = await db.teacherClassAssignment.findFirst({
-        where: { teacherId: auth.userId, classId },
+        where: { teacherId: teacher.id, classId },
       });
       if (!assignment) {
         return NextResponse.json({ message: 'Not authorized for this class' }, { status: 403 });

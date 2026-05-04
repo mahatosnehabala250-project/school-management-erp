@@ -40,17 +40,18 @@ export async function GET(request: Request) {
       where.classId = { in: parent.children.map(c => c.classId) };
     } else if (auth.role === 'TEACHER') {
       // Teachers see homework for their assigned classes
+      const teacher = await db.teacherProfile.findUnique({ where: { userId: auth.userId } });
+      if (!teacher) return NextResponse.json([]);
       if (!classId) {
         const assignments = await db.teacherClassAssignment.findMany({
-          where: { teacherId: auth.userId },
+          where: { teacherId: teacher.id },
           select: { classId: true },
         });
         if (assignments.length === 0) return NextResponse.json([]);
         where.classId = { in: assignments.map(a => a.classId) };
       } else {
-        // Verify teacher is assigned to this class
         const assignment = await db.teacherClassAssignment.findFirst({
-          where: { teacherId: auth.userId, classId },
+          where: { teacherId: teacher.id, classId },
         });
         if (!assignment) return NextResponse.json({ message: 'Not authorized for this class' }, { status: 403 });
         where.classId = classId;
@@ -91,8 +92,10 @@ export async function POST(request: Request) {
 
     // If teacher, verify they're assigned to the class
     if (auth.role === 'TEACHER') {
+      const teacher = await db.teacherProfile.findUnique({ where: { userId: auth.userId } });
+      if (!teacher) return NextResponse.json({ message: 'Teacher profile not found' }, { status: 404 });
       const assignment = await db.teacherClassAssignment.findFirst({
-        where: { teacherId: auth.userId, classId },
+        where: { teacherId: teacher.id, classId },
       });
       if (!assignment) {
         return NextResponse.json({ message: 'Not authorized for this class' }, { status: 403 });
