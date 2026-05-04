@@ -5,7 +5,7 @@ async function seed() {
   console.log('🌱 Seeding database...');
 
   // Clear existing data (order matters: child tables first, then parent tables)
-  const tables = ['leaveRequest', 'calendarEvent', 'attendance', 'mark', 'exam', 'feePayment', 'feeStructure', 'notice', 'classSubject', 'teacherClassAssignment', 'homework', 'timetableSlot', 'studentProfile', 'parentProfile', 'teacherProfile', 'user', 'subject', 'class'];
+  const tables = ['bookIssue', 'transportAssignment', 'leaveRequest', 'calendarEvent', 'attendance', 'mark', 'exam', 'feePayment', 'feeStructure', 'notice', 'classSubject', 'teacherClassAssignment', 'homework', 'timetableSlot', 'studentProfile', 'parentProfile', 'teacherProfile', 'user', 'book', 'transportRoute', 'subject', 'class'];
   for (const t of tables) {
     try { await (db as any)[t].deleteMany(); } catch {}
   }
@@ -241,6 +241,255 @@ async function seed() {
   console.log('Teacher: amit@school.com   / teacher123');
   console.log('Parent:  suresh@mail.com   / parent123');
   console.log('Student: adm001@school.com / student123');
+
+  // ─── Transport Routes ─────────────────────────────────────
+  console.log('\n🚌 Seeding transport routes...');
+  const transportRoutes = await Promise.all([
+    db.transportRoute.create({
+      data: {
+        name: 'Route A - City Center',
+        busNumber: 'KA-01-1234',
+        driverName: 'Ramu K.',
+        driverPhone: '+91 99887 76655',
+        capacity: 40,
+        vehicleType: 'BUS',
+      },
+    }),
+    db.transportRoute.create({
+      data: {
+        name: 'Route B - Suburb',
+        busNumber: 'KA-01-5678',
+        driverName: 'Suresh M.',
+        driverPhone: '+91 99887 76656',
+        capacity: 30,
+        vehicleType: 'VAN',
+      },
+    }),
+    db.transportRoute.create({
+      data: {
+        name: 'Route C - Highway Area',
+        busNumber: 'KA-01-9012',
+        driverName: 'Ganesh B.',
+        driverPhone: '+91 99887 76657',
+        capacity: 20,
+        vehicleType: 'AUTO',
+      },
+    }),
+  ]);
+
+  // Transport assignments (4 students)
+  await Promise.all([
+    db.transportAssignment.create({
+      data: {
+        studentId: students[0].id,
+        routeId: transportRoutes[0].id,
+        pickupPoint: 'MG Road Bus Stand',
+        dropPoint: 'School Main Gate',
+        fee: 1500,
+        status: 'ACTIVE',
+      },
+    }),
+    db.transportAssignment.create({
+      data: {
+        studentId: students[1].id,
+        routeId: transportRoutes[0].id,
+        pickupPoint: 'Lake View Junction',
+        dropPoint: 'School Main Gate',
+        fee: 1500,
+        status: 'ACTIVE',
+      },
+    }),
+    db.transportAssignment.create({
+      data: {
+        studentId: students[2].id,
+        routeId: transportRoutes[1].id,
+        pickupPoint: 'Suburb Market Square',
+        dropPoint: 'School Back Gate',
+        fee: 1200,
+        status: 'ACTIVE',
+      },
+    }),
+    db.transportAssignment.create({
+      data: {
+        studentId: students[4].id,
+        routeId: transportRoutes[2].id,
+        pickupPoint: 'Highway Toll Gate',
+        dropPoint: 'School Back Gate',
+        fee: 1000,
+        status: 'ACTIVE',
+      },
+    }),
+  ]);
+
+  // ─── Library Books ────────────────────────────────────────
+  console.log('📚 Seeding library books...');
+  const books = await Promise.all([
+    db.book.create({
+      data: {
+        title: 'NCERT Mathematics - Class 10',
+        author: 'NCERT',
+        isbn: '978-81-7450-634-0',
+        category: 'TEXTBOOK',
+        totalCopies: 15,
+        availableCopies: 10,
+        shelfLocation: 'A1-3',
+        publisher: 'NCERT',
+        publishedYear: 2024,
+      },
+    }),
+    db.book.create({
+      data: {
+        title: 'NCERT Science - Class 10',
+        author: 'NCERT',
+        isbn: '978-81-7450-635-7',
+        category: 'TEXTBOOK',
+        totalCopies: 15,
+        availableCopies: 8,
+        shelfLocation: 'A1-5',
+        publisher: 'NCERT',
+        publishedYear: 2024,
+      },
+    }),
+    db.book.create({
+      data: {
+        title: 'The Story of My Experiments with Truth',
+        author: 'Mahatma Gandhi',
+        isbn: '978-0-486-24593-1',
+        category: 'NON_FICTION',
+        totalCopies: 5,
+        availableCopies: 3,
+        shelfLocation: 'B2-1',
+        publisher: 'Dover Publications',
+        publishedYear: 1983,
+      },
+    }),
+    db.book.create({
+      data: {
+        title: 'To Kill a Mockingbird',
+        author: 'Harper Lee',
+        isbn: '978-0-06-112008-4',
+        category: 'FICTION',
+        totalCopies: 8,
+        availableCopies: 5,
+        shelfLocation: 'C1-2',
+        publisher: 'HarperCollins',
+        publishedYear: 2006,
+      },
+    }),
+    db.book.create({
+      data: {
+        title: 'Wings of Fire',
+        author: 'A.P.J. Abdul Kalam',
+        isbn: '978-81-7371-146-6',
+        category: 'NON_FICTION',
+        totalCopies: 6,
+        availableCopies: 4,
+        shelfLocation: 'B2-3',
+        publisher: 'Universities Press',
+        publishedYear: 1999,
+      },
+    }),
+    db.book.create({
+      data: {
+        title: 'Advanced English Grammar',
+        author: 'Wren & Martin',
+        isbn: '978-81-219-0131-3',
+        category: 'REFERENCE',
+        totalCopies: 10,
+        availableCopies: 7,
+        shelfLocation: 'D1-1',
+        publisher: 'S. Chand',
+        publishedYear: 2018,
+      },
+    }),
+    db.book.create({
+      data: {
+        title: 'NCERT Hindi - Class 9',
+        author: 'NCERT',
+        isbn: '978-81-7450-628-9',
+        category: 'TEXTBOOK',
+        totalCopies: 12,
+        availableCopies: 12,
+        shelfLocation: 'A2-1',
+        publisher: 'NCERT',
+        publishedYear: 2024,
+      },
+    }),
+    db.book.create({
+      data: {
+        title: 'Science Reporter - January 2025',
+        author: 'NISCAIR',
+        isbn: null,
+        category: 'MAGAZINE',
+        totalCopies: 3,
+        availableCopies: 2,
+        shelfLocation: 'E1-1',
+        publisher: 'CSIR-NISCAIR',
+        publishedYear: 2025,
+      },
+    }),
+  ]);
+
+  // ─── Book Issues ──────────────────────────────────────────
+  console.log('📖 Seeding book issues...');
+  await Promise.all([
+    db.bookIssue.create({
+      data: {
+        bookId: books[0].id,
+        studentId: students[0].id,
+        issuedDate: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 5),
+        dueDate: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 10),
+        status: 'ISSUED',
+        fine: 0,
+      },
+    }),
+    db.bookIssue.create({
+      data: {
+        bookId: books[3].id,
+        studentId: students[1].id,
+        issuedDate: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 20),
+        dueDate: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6),
+        returnedDate: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 8),
+        status: 'RETURNED',
+        fine: 10,
+        remarks: 'Returned 2 days late',
+      },
+    }),
+    db.bookIssue.create({
+      data: {
+        bookId: books[1].id,
+        studentId: students[4].id,
+        issuedDate: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 25),
+        dueDate: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 11),
+        status: 'OVERDUE',
+        fine: 20,
+        remarks: 'Reminder sent to parent',
+      },
+    }),
+    db.bookIssue.create({
+      data: {
+        bookId: books[4].id,
+        studentId: students[2].id,
+        issuedDate: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 2),
+        dueDate: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 13),
+        status: 'ISSUED',
+        fine: 0,
+      },
+    }),
+    db.bookIssue.create({
+      data: {
+        bookId: books[5].id,
+        studentId: students[6].id,
+        issuedDate: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 30),
+        dueDate: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 16),
+        returnedDate: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 16),
+        status: 'RETURNED',
+        fine: 0,
+      },
+    }),
+  ]);
+
+  console.log('✅ Transport & Library seed completed!');
 }
 
 seed().catch(e => { console.error('Seed failed:', e.message); process.exit(1); }).finally(() => process.exit(0));

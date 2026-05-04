@@ -14,6 +14,7 @@ import {
   Star,
   TrendingUp,
 } from 'lucide-react';
+import ReportCardPrint from './ReportCardPrint';
 
 interface SubjectResult {
   subject: string;
@@ -125,7 +126,10 @@ export default function ReportCard() {
         <ArrowLeft className="h-4 w-4 mr-1" /> Back to Exams
       </Button>
 
-      <h1 className="text-xl font-bold text-gray-900">Report Card</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-bold text-gray-900">Report Card</h1>
+        <ReportCardPrint />
+      </div>
 
       {/* Student Header */}
       <Card className="border-0 shadow-sm">

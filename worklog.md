@@ -611,4 +611,168 @@ Stage Summary:
 5. **Library Module** — Book issuance and returns
 6. **Production Auth** — Migrate to bcrypt + JWT with proper token refresh
 7. **File Upload** — Document and photo upload support
+
 ---
+Task ID: 7
+Agent: Feature Development Agent
+Task: Build Transport Management and Library Management modules
+
+Work Log:
+
+## A. Transport Management Module
+
+### Database Schema (prisma/schema.prisma)
+- Added `TransportRoute` model: id, name, busNumber, driverName, driverPhone, capacity, vehicleType (BUS/VAN/AUTO), isActive, timestamps
+- Added `TransportAssignment` model: id, studentId (FK → StudentProfile), routeId (FK → TransportRoute), pickupPoint, dropPoint, fee, status (ACTIVE/INACTIVE), timestamps
+- Added `transportAssignments` and `bookIssues` relations to StudentProfile model
+
+### Seed Data
+- 3 transport routes: Route A - City Center (BUS, 40 capacity), Route B - Suburb (VAN, 30 capacity), Route C - Highway Area (AUTO, 20 capacity)
+- 4 student assignments across routes (Aarav, Priya, Rohit, Arjun)
+
+### API Routes
+- `GET /api/transport` — Role-based: Admin/Teacher get all routes with student counts; Student/Parent get own assignment(s) with route details
+- `POST /api/transport` — Create new route (admin only) with capacity check
+- `POST /api/transport/assign` — Assign student to route (admin only), deactivates existing assignment, checks capacity
+- `PUT /api/transport/assign/[id]` — Update assignment (admin only): pickup/drop point, fee, status
+
+### Frontend Component (TransportPage.tsx)
+- **Admin/Teacher View**: Route cards with color-coded gradient headers (emerald/teal/amber), animated capacity gauge, driver info card, expandable student list with initials avatars
+- **Parent/Student View**: Route info cards with driver contact (clickable phone), pickup/drop points, monthly fee, vehicle type badges
+- **Add Route Dialog**: Form with route name, bus number, driver name/phone, vehicle type selector, capacity
+- **Assign Student Dialog**: Route selector, student selector (from /api/students), pickup/drop point, fee
+- Search bar for filtering routes by name/bus number
+- framer-motion stagger animations, AnimatePresence for expand/collapse
+- Vehicle type emojis (🚌 Bus, 🚐 Van, 🛺 Auto)
+
+## B. Library Management Module
+
+### Database Schema (prisma/schema.prisma)
+- Added `Book` model: id, title, author, isbn, category (FICTION/NON_FICTION/REFERENCE/TEXTBOOK/MAGAZINE), totalCopies, availableCopies, shelfLocation, publisher, publishedYear, isActive, timestamps
+- Added `BookIssue` model: id, bookId (FK → Book), studentId (FK → StudentProfile), issuedDate, dueDate, returnedDate, status (ISSUED/OVERDUE/RETURNED), fine, remarks, timestamps
+
+### Seed Data
+- 8 books: NCERT Mathematics, NCERT Science, NCERT Hindi, Gandhi autobiography, To Kill a Mockingbird, Wings of Fire, Wren & Martin Grammar, Science Reporter magazine
+- 5 book issues: 2 ISSUED (Aarav - Math, Rohit - Wings of Fire), 1 OVERDUE (Arjun - Science, ₹20 fine), 2 RETURNED (Priya - Mockingbird with ₹10 fine, Rahul - Grammar)
+
+### API Routes
+- `GET /api/library` — List books with availability, supports ?search= query (title/author/ISBN)
+- `POST /api/library` — Add new book (admin only)
+- `POST /api/library/issue` — Issue book to student (admin only), checks availability, prevents duplicate issues, decrements available copies
+- `PUT /api/library/return/[id]` — Return book (admin only), auto-calculates fine (₹5/day overdue), increments available copies
+- `GET /api/library/my-books` — Student's issued books (all roles), auto-updates ISSUED→OVERDUE status
+
+### Frontend Component (LibraryPage.tsx)
+- **Book Catalog Tab**: Grid of book cards with category-colored gradient cover placeholders, category emojis (📖📚📋📗📰), availability badges, shelf location, year info
+- **Category Filter Pills**: All, Fiction, Non-Fiction, Reference, Textbook, Magazine — color-coded per category
+- **Real-time Search**: Filter by title, author, or ISBN
+- **Issue Book Dialog**: Book info display, student selector, due date picker (admin only)
+- **Return Book Dialog**: Confirmation with fine calculation display for overdue books (admin only)
+- **My Books Tab** (Student/Parent): Currently issued books with due dates, overdue warnings, fine display
+- **Issued Tab** (Admin): All active issues across students with student info, overdue highlighting, return buttons
+- Overdue books: Red left border, red "Overdue" badge, red fine display section
+- "Due in X days" warning badge for books due within 3 days
+- framer-motion stagger animations for book grid and issue list
+
+## C. Integration
+- AppShell.tsx: Registered 'transport' → TransportPage, 'library' → LibraryPage views
+- Sidebar.tsx: Added Transport (Bus icon) and Library (BookOpenCheck icon) nav items in Communication section, visible to all roles
+- MobileNav.tsx: Added Transport and Library nav items with Bus and BookOpenCheck icons
+
+## D. Seed Data Updates
+- Updated table deletion order in seed.ts to include bookIssue, transportAssignment, book, transportRoute
+- Fixed duplicate `const today` declaration (reused existing variable)
+- Full seed run successful with all transport + library data
+
+## E. Files Created
+1. `src/app/api/transport/route.ts` — GET/POST transport routes
+2. `src/app/api/transport/assign/route.ts` — POST assign student to route
+3. `src/app/api/transport/assign/[id]/route.ts` — PUT update assignment
+4. `src/app/api/library/route.ts` — GET/POST books
+5. `src/app/api/library/issue/route.ts` — POST issue book
+6. `src/app/api/library/return/[id]/route.ts` — PUT return book
+7. `src/app/api/library/my-books/route.ts` — GET student's issued books
+8. `src/components/transport/TransportPage.tsx` — Transport management UI
+9. `src/components/library/LibraryPage.tsx` — Library management UI
+
+## F. Files Modified
+1. `prisma/schema.prisma` — 4 new models (TransportRoute, TransportAssignment, Book, BookIssue) + 2 relations on StudentProfile
+2. `prisma/seed.ts` — 3 routes, 4 assignments, 8 books, 5 issues + updated table deletion order
+3. `src/components/layout/AppShell.tsx` — Registered transport + library views
+4. `src/components/layout/Sidebar.tsx` — Added Transport + Library nav items
+5. `src/components/layout/MobileNav.tsx` — Added Transport + Library nav items
+
+Stage Summary:
+- 2 new feature modules fully functional (Transport + Library)
+- 4 new Prisma models: TransportRoute, TransportAssignment, Book, BookIssue
+- Total schema: 23 Prisma models (was 19)
+- 7 new API endpoints (4 transport + 3 library base routes)
+- 2 new React components (TransportPage, LibraryPage)
+- 3 routes + 4 assignments + 8 books + 5 issues seeded
+- 0 ESLint errors
+- Dev server compiling cleanly
+- Total system: 23 DB models, 34 API endpoints, 45+ React components, 14 sidebar nav items
+
+---
+Task ID: 8
+Agent: UI Enhancement Agent (Round 5)
+Task: Report Card PDF Export, MobileNav More Menu, Styling Polish
+
+Work Log:
+
+## A. Feature 1: Report Card PDF Export
+
+### API Route: GET /api/report-card/[studentId] (src/app/api/report-card/[studentId]/route.ts)
+- New API endpoint returning complete report card data for a student
+- Auth-protected with role-based access: student sees own, parent sees children, admin/teacher see all
+- Optional examId query param (defaults to latest exam group)
+- Returns: student profile, class info, parent info, subjects with marks/grades/remarks, totals, percentage, grade, attendance summary, academic year, school info
+- Uses direct PrismaClient import (not @/lib/db) with db.$disconnect()
+
+### Frontend: ReportCardPrint.tsx (src/components/exams/ReportCardPrint.tsx)
+- Reusable gradient button component (emerald to teal) with Printer icon
+- Generates professional A4-printable HTML via window.open() + document.write()
+- Print layout: school header with logo, student info grid, subject marks table with color-coded grade badges, summary cards (total/percentage/grade/attendance), grade scale reference, signature lines
+- @media print CSS with print-color-adjust for accurate colors
+
+### Integration: ReportCard.tsx + ExamList.tsx
+- Added Print Report Card button to ReportCard header
+- Added Report Card button for PARENT role in ExamList
+
+## B. Feature 2: MobileNav More Menu
+
+### MobileNav.tsx - Complete Rewrite
+- Shows 4 main items + "More" button as 5th item
+- More button: rotating icon, count badge, total hidden badge count, active state
+- Bottom Sheet (shadcn/ui Sheet side=bottom): school branding header, grouped nav items by section, animated staggered entrance, active item highlighting, auto-close on tap
+
+## C. Styling Polish (6 Components)
+
+### ExamList.tsx
+- Staggered card animations, exam type color-coding (MIDTERM=amber, FINAL=emerald, UNIT_TEST=teal, QUIZ=violet), type emoji icons, status dot indicators, relative time formatting, hover lift effect, dark mode
+
+### MarkEntry.tsx
+- Staggered row animations, grade auto-calculation badges (color-coded), animated progress bars per student, input focus animations, save state animation (Save to Saving to Saved!), dark mode
+
+### FeePaymentList.tsx
+- Staggered row animations, status-colored icons with dots, amount formatting, date formatting, receipt number styling, hover lift, dark mode
+
+### FeeStructureList.tsx
+- Staggered card animations, frequency badge system with emojis, amount formatting, hover lift, dark mode
+
+### HomeworkBoard.tsx
+- Overdue homework red left border, subject emoji icons, Due Today status, countdown badges, enhanced hover effects, dark mode
+
+### TimetableView.tsx
+- 12-hour time formatting, Today Schedule summary card, current period detection and highlighting, room info tooltips, enhanced cell hover effects, dark mode
+
+## D. Files Created/Modified
+- Created: src/app/api/report-card/[studentId]/route.ts, src/components/exams/ReportCardPrint.tsx
+- Modified: ReportCard.tsx, ExamList.tsx, MarkEntry.tsx, FeePaymentList.tsx, FeeStructureList.tsx, HomeworkBoard.tsx, TimetableView.tsx, MobileNav.tsx
+
+Stage Summary:
+- Report Card PDF Export with professional A4 print layout
+- MobileNav More Menu with bottom Sheet showing all items grouped by section
+- 6 components polished with framer-motion animations, color badges, dark mode
+- 0 ESLint errors, dev server compiling cleanly
+- Total system: 23 DB models, 35 API endpoints, 47+ React components, 14 sidebar nav items

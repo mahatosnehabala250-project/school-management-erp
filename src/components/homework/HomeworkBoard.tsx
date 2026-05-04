@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -33,6 +33,7 @@ import {
   Plus,
   AlertCircle,
   Clock,
+  FileText,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -58,13 +59,20 @@ interface SubjectOption {
   code: string;
 }
 
-const subjectColors: Record<string, { bg: string; text: string; border: string }> = {
-  MATH: { bg: 'bg-emerald-100', text: 'text-emerald-700', border: 'border-emerald-200' },
-  SCI: { bg: 'bg-teal-100', text: 'text-teal-700', border: 'border-teal-200' },
-  ENG: { bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-200' },
-  HIN: { bg: 'bg-rose-100', text: 'text-rose-700', border: 'border-rose-200' },
-  SST: { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-200' },
+const subjectColors: Record<string, { bg: string; text: string; border: string; emoji: string }> = {
+  MATH: { bg: 'bg-emerald-100 dark:bg-emerald-900/30', text: 'text-emerald-700 dark:text-emerald-300', border: 'border-emerald-200 dark:border-emerald-800', emoji: '🧮' },
+  SCI: { bg: 'bg-teal-100 dark:bg-teal-900/30', text: 'text-teal-700 dark:text-teal-300', border: 'border-teal-200 dark:border-teal-800', emoji: '🔬' },
+  ENG: { bg: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-700 dark:text-amber-300', border: 'border-amber-200 dark:border-amber-800', emoji: '📖' },
+  HIN: { bg: 'bg-rose-100 dark:bg-rose-900/30', text: 'text-rose-700 dark:text-rose-300', border: 'border-rose-200 dark:border-rose-800', emoji: '📝' },
+  SST: { bg: 'bg-orange-100 dark:bg-orange-900/30', text: 'text-orange-700 dark:text-orange-300', border: 'border-orange-200 dark:border-orange-800', emoji: '🌍' },
 };
+
+const defaultSubjectStyle = { bg: 'bg-gray-100 dark:bg-gray-800', text: 'text-gray-700 dark:text-gray-300', border: 'border-gray-200 dark:border-gray-700', emoji: '📚' };
+
+function getSubjectEmoji(code: string): string {
+  const colors = subjectColors[code];
+  return colors ? colors.emoji : defaultSubjectStyle.emoji;
+}
 
 export default function HomeworkBoard() {
   const { user } = useStore();
@@ -76,7 +84,6 @@ export default function HomeworkBoard() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  // Form state
   const [formClassId, setFormClassId] = useState('');
   const [formSubjectId, setFormSubjectId] = useState('');
   const [formTitle, setFormTitle] = useState('');
@@ -145,10 +152,11 @@ export default function HomeworkBoard() {
     const due = new Date(dueDate);
     const diffMs = due.getTime() - now.getTime();
     const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-    if (diffDays < 0) return { label: 'Overdue', color: 'text-red-600 bg-red-50 border-red-200' };
-    if (diffDays <= 1) return { label: 'Due Tomorrow', color: 'text-amber-600 bg-amber-50 border-amber-200' };
-    if (diffDays <= 3) return { label: `${diffDays} days left`, color: 'text-orange-600 bg-orange-50 border-orange-200' };
-    return { label: `${diffDays} days left`, color: 'text-emerald-600 bg-emerald-50 border-emerald-200' };
+    if (diffDays < 0) return { label: 'Overdue', color: 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-800', isOverdue: true };
+    if (diffDays === 0) return { label: 'Due Today', color: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800', isOverdue: false };
+    if (diffDays <= 1) return { label: 'Due Tomorrow', color: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800', isOverdue: false };
+    if (diffDays <= 3) return { label: `${diffDays} days left`, color: 'text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/30 border-orange-200 dark:border-orange-800', isOverdue: false };
+    return { label: `${diffDays} days left`, color: 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800', isOverdue: false };
   };
 
   return (
@@ -156,12 +164,12 @@ export default function HomeworkBoard() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100">
-            <BookOpen className="h-5 w-5 text-emerald-600" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/30">
+            <FileText className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Homework</h1>
-            <p className="text-sm text-gray-500">
+            <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Homework</h1>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               {loading ? 'Loading...' : `${homework.length} assignment${homework.length !== 1 ? 's' : ''}`}
             </p>
           </div>
@@ -188,7 +196,7 @@ export default function HomeworkBoard() {
         <Card className="border-0 shadow-sm rounded-xl">
           <CardContent className="py-12 text-center">
             <BookOpen className="h-12 w-12 mx-auto mb-3 text-gray-300" />
-            <p className="text-gray-500 font-medium">No homework assigned</p>
+            <p className="text-gray-500 dark:text-gray-400 font-medium">No homework assigned</p>
             <p className="text-sm text-gray-400 mt-1">Check back later for new assignments</p>
           </CardContent>
         </Card>
@@ -198,56 +206,67 @@ export default function HomeworkBoard() {
             {homework.map((item, idx) => {
               const isExpanded = expandedId === item.id;
               const status = getDueDateStatus(item.dueDate);
-              const colors = subjectColors[item.subject.code] || { bg: 'bg-gray-100', text: 'text-gray-700', border: 'border-gray-200' };
+              const colors = subjectColors[item.subject.code] || defaultSubjectStyle;
+              const emoji = getSubjectEmoji(item.subject.code);
 
               return (
                 <motion.div
                   key={item.id}
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2, delay: idx * 0.04 }}
+                  transition={{ duration: 0.25, delay: idx * 0.05 }}
                 >
-                  <Card className="border-0 shadow-sm rounded-xl overflow-hidden hover:shadow-md transition-shadow">
+                  <Card
+                    className={`border-0 shadow-sm rounded-xl overflow-hidden hover:shadow-md transition-all duration-200 bg-white dark:bg-gray-800/50 ${
+                      status.isOverdue ? 'border-l-[3px] border-l-red-500' : ''
+                    }`}
+                  >
                     <button
                       className="w-full text-left p-4"
                       onClick={() => setExpandedId(isExpanded ? null : item.id)}
                     >
                       <div className="flex items-start gap-3">
-                        {/* Subject color indicator */}
-                        <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${colors.bg} shrink-0`}>
-                          <BookOpen className={`h-5 w-5 ${colors.text}`} />
+                        {/* Subject emoji icon */}
+                        <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${colors.bg} shrink-0 text-lg`}>
+                          {emoji}
                         </div>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="text-sm font-semibold text-gray-900 truncate">{item.title}</h3>
+                            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{item.title}</h3>
                             <Badge variant="outline" className={`${colors.bg} ${colors.text} border-0 text-[10px] px-1.5 py-0`}>
                               {item.subject.name}
                             </Badge>
+                            {status.isOverdue && (
+                              <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800">
+                                <AlertCircle className="h-2.5 w-2.5 mr-0.5" />
+                                Overdue
+                              </Badge>
+                            )}
                           </div>
 
                           <div className="flex items-center gap-3 mt-1.5">
-                            <div className="flex items-center gap-1 text-xs text-gray-500">
+                            <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                               <CalendarClock className="h-3.5 w-3.5" />
                               {new Date(item.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                             </div>
-                            {/* Show class name for admin/teacher */}
                             {(user?.role === 'ADMIN' || user?.role === 'TEACHER') && (
-                              <span className="text-xs text-gray-400">{item.class.name}-{item.class.section}</span>
+                              <span className="text-xs text-gray-400 dark:text-gray-500">{item.class.name}-{item.class.section}</span>
                             )}
                           </div>
 
                           {!isExpanded && (
-                            <p className="text-xs text-gray-400 mt-1 line-clamp-1">{item.description}</p>
+                            <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 line-clamp-1">{item.description}</p>
                           )}
                         </div>
 
                         <div className="flex flex-col items-end gap-2 shrink-0">
-                          <Badge variant="outline" className={`${status.color} border text-[10px] px-1.5 py-0`}>
-                            {status.label === 'Overdue' && <AlertCircle className="h-3 w-3 mr-0.5" />}
-                            {status.label !== 'Overdue' && <Clock className="h-3 w-3 mr-0.5" />}
-                            {status.label}
-                          </Badge>
+                          {!status.isOverdue && (
+                            <Badge variant="outline" className={`${status.color} border text-[10px] px-1.5 py-0`}>
+                              <Clock className="h-3 w-3 mr-0.5" />
+                              {status.label}
+                            </Badge>
+                          )}
                           {isExpanded ? (
                             <ChevronUp className="h-4 w-4 text-gray-400" />
                           ) : (
@@ -268,12 +287,12 @@ export default function HomeworkBoard() {
                           className="overflow-hidden"
                         >
                           <div className="px-4 pb-4 ml-13">
-                            <div className="ml-13 border-t border-gray-100 pt-3">
-                              <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap">{item.description}</p>
-                              <div className="flex items-center gap-2 mt-3 text-xs text-gray-400">
+                            <div className="ml-13 border-t border-gray-100 dark:border-gray-700 pt-3">
+                              <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">{item.description}</p>
+                              <div className="flex items-center gap-2 mt-3 text-xs text-gray-400 dark:text-gray-500">
                                 <CalendarClock className="h-3.5 w-3.5" />
                                 <span>Assigned: {new Date(item.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                                <span className="text-gray-300">•</span>
+                                <span className="text-gray-300 dark:text-gray-600">•</span>
                                 <span>Due: {new Date(item.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                               </div>
                             </div>
@@ -293,12 +312,12 @@ export default function HomeworkBoard() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-gray-900">New Homework</DialogTitle>
+            <DialogTitle className="text-lg font-bold text-gray-900 dark:text-gray-100">New Homework</DialogTitle>
             <DialogDescription>Assign homework to a class</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-gray-700">Class</Label>
+              <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">Class</Label>
               <Select value={formClassId} onValueChange={(val) => setFormClassId(val)}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select class" />
@@ -314,7 +333,7 @@ export default function HomeworkBoard() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-gray-700">Subject</Label>
+              <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">Subject</Label>
               <Select value={formSubjectId} onValueChange={setFormSubjectId} disabled={!formClassId}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder={formClassId ? 'Select subject' : 'Select class first'} />
@@ -330,7 +349,7 @@ export default function HomeworkBoard() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-gray-700">Title</Label>
+              <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">Title</Label>
               <Input
                 placeholder="e.g. Chapter 5 Practice Problems"
                 value={formTitle}
@@ -339,7 +358,7 @@ export default function HomeworkBoard() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-gray-700">Description</Label>
+              <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">Description</Label>
               <Textarea
                 placeholder="Describe the homework assignment..."
                 value={formDescription}
@@ -349,7 +368,7 @@ export default function HomeworkBoard() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-gray-700">Due Date</Label>
+              <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">Due Date</Label>
               <Input
                 type="date"
                 value={formDueDate}

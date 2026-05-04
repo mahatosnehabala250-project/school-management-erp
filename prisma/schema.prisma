@@ -120,6 +120,8 @@ model StudentProfile {
   marks           Mark[]
   feePayments     FeePayment[]
   leaveRequests   LeaveRequest[]
+  transportAssignments TransportAssignment[]
+  bookIssues      BookIssue[]
 }
 
 // ─── Subjects ─────────────────────────────────────────────────────
@@ -310,4 +312,75 @@ model CalendarEvent {
   color       String   @default("#059669") // hex color for display
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+// ─── Transport Routes ───────────────────────────────────────────
+
+model TransportRoute {
+  id          String   @id @default(cuid())
+  name        String   // e.g. "Route A - City Center"
+  busNumber   String
+  driverName  String
+  driverPhone String
+  capacity    Int
+  vehicleType String   @default("BUS") // BUS, VAN, AUTO
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  assignments TransportAssignment[]
+}
+
+// ─── Transport Assignments ─────────────────────────────────────
+
+model TransportAssignment {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     StudentProfile @relation(fields: [studentId], references: [id])
+  routeId     String
+  route       TransportRoute @relation(fields: [routeId], references: [id])
+  pickupPoint String
+  dropPoint   String
+  fee         Float    @default(0)
+  status      String   @default("ACTIVE") // ACTIVE, INACTIVE
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ─── Library Books ──────────────────────────────────────────────
+
+model Book {
+  id              String   @id @default(cuid())
+  title           String
+  author          String
+  isbn            String?
+  category        String   @default("FICTION") // FICTION, NON_FICTION, REFERENCE, TEXTBOOK, MAGAZINE
+  totalCopies     Int      @default(1)
+  availableCopies Int      @default(1)
+  shelfLocation   String?
+  publisher       String?
+  publishedYear   Int?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  issues          BookIssue[]
+}
+
+// ─── Book Issues ────────────────────────────────────────────────
+
+model BookIssue {
+  id            String   @id @default(cuid())
+  bookId        String
+  book          Book     @relation(fields: [bookId], references: [id])
+  studentId     String
+  student       StudentProfile @relation(fields: [studentId], references: [id])
+  issuedDate    DateTime
+  dueDate       DateTime
+  returnedDate  DateTime?
+  status        String   @default("ISSUED") // ISSUED, OVERDUE, RETURNED
+  fine          Float    @default(0)
+  remarks       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }

@@ -31,6 +31,8 @@ import LeaveBoard from '@/components/leaves/LeaveBoard';
 import CalendarView from '@/components/calendar/CalendarView';
 import TeacherList from '@/components/teachers/TeacherList';
 import SettingsPage from '@/components/settings/SettingsPage';
+import TransportPage from '@/components/transport/TransportPage';
+import LibraryPage from '@/components/library/LibraryPage';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -91,6 +93,12 @@ function ViewRenderer() {
 
   // Settings
   if (currentView === 'settings') return <SettingsPage />;
+
+  // Transport
+  if (currentView === 'transport') return <TransportPage />;
+
+  // Library
+  if (currentView === 'library') return <LibraryPage />;
 
   return (
     <div className="flex items-center justify-center p-8">

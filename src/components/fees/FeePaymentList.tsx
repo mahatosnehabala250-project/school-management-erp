@@ -22,8 +22,11 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
+  Calendar,
+  Receipt,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { motion } from 'framer-motion';
 
 interface FeePaymentItem {
   id: string;
@@ -40,11 +43,23 @@ interface FeePaymentItem {
   receiptNo?: string;
 }
 
-const statusConfig: Record<string, { color: string; icon: any }> = {
-  PAID: { color: 'bg-emerald-100 text-emerald-700 border-emerald-200', icon: CheckCircle2 },
-  UNPAID: { color: 'bg-red-100 text-red-700 border-red-200', icon: XCircle },
-  PARTIAL: { color: 'bg-amber-100 text-amber-700 border-amber-200', icon: Clock },
+const statusConfig: Record<string, { color: string; icon: any; dotColor: string }> = {
+  PAID: { color: 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800', icon: CheckCircle2, dotColor: 'bg-emerald-500' },
+  UNPAID: { color: 'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800', icon: XCircle, dotColor: 'bg-red-500' },
+  PARTIAL: { color: 'bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800', icon: Clock, dotColor: 'bg-amber-500' },
 };
+
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function formatAmount(amount: number): string {
+  return `₹${amount.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+}
 
 export default function FeePaymentList() {
   const [payments, setPayments] = useState<FeePaymentItem[]>([]);
@@ -125,55 +140,93 @@ export default function FeePaymentList() {
 
       {loading ? (
         <div className="space-y-2">
-          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}
+          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
         </div>
       ) : filtered.length > 0 ? (
         <div className="space-y-2 max-h-[60vh] overflow-y-auto">
-          {filtered.map((p) => {
+          {filtered.map((p, idx) => {
             const config = statusConfig[p.status];
             const StatusIcon = config.icon;
+
             return (
-              <Card key={p.id} className="border-0 shadow-sm">
-                <CardContent className="p-3">
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 shrink-0">
-                      <IndianRupee className="h-4 w-4 text-gray-500" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="text-sm font-medium text-gray-900 truncate">{p.studentName}</p>
-                        <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${config.color}`}>
-                          {p.status}
-                        </Badge>
+              <motion.div
+                key={p.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, delay: idx * 0.04 }}
+              >
+                <Card className="border-0 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 bg-white dark:bg-gray-800/50">
+                  <CardContent className="p-3">
+                    <div className="flex items-start gap-3">
+                      {/* Status icon */}
+                      <div className={`flex h-9 w-9 items-center justify-center rounded-full shrink-0 ${
+                        p.status === 'PAID' ? 'bg-emerald-100 dark:bg-emerald-900/30' :
+                        p.status === 'UNPAID' ? 'bg-red-100 dark:bg-red-900/30' :
+                        'bg-amber-100 dark:bg-amber-900/30'
+                      }`}>
+                        <StatusIcon className={`h-4 w-4 ${
+                          p.status === 'PAID' ? 'text-emerald-600 dark:text-emerald-400' :
+                          p.status === 'UNPAID' ? 'text-red-600 dark:text-red-400' :
+                          'text-amber-600 dark:text-amber-400'
+                        }`} />
                       </div>
-                      <p className="text-xs text-gray-500 mt-0.5">{p.className} • {p.feeName}</p>
-                      <div className="flex items-center justify-between mt-1.5">
-                        <div className="text-xs text-gray-500">
-                          <span className="font-semibold text-gray-700">₹{p.amount.toLocaleString()}</span>
-                          <span className="ml-2">Due: {new Date(p.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{p.studentName}</p>
+                          <div className="flex items-center gap-1">
+                            <span className={`h-1.5 w-1.5 rounded-full ${config.dotColor}`} />
+                            <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${config.color}`}>
+                              {p.status}
+                            </Badge>
+                          </div>
                         </div>
-                        {p.status !== 'PAID' && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-[10px] h-6 px-2 text-emerald-600 border-emerald-200 hover:bg-emerald-50"
-                            onClick={() => setMarkPaidId(p.id)}
-                          >
-                            Mark Paid
-                          </Button>
-                        )}
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{p.className} • {p.feeName}</p>
+
+                        <div className="flex items-center justify-between mt-2">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                            <span className="font-bold text-gray-700 dark:text-gray-200 text-sm">{formatAmount(p.amount)}</span>
+                            <span className="flex items-center gap-1">
+                              <Calendar className="h-3 w-3" />
+                              Due: {formatDate(p.dueDate)}
+                            </span>
+                            {p.paidDate && (
+                              <span className="text-emerald-600 dark:text-emerald-400">
+                                Paid: {formatDate(p.paidDate)}
+                              </span>
+                            )}
+                            {p.receiptNo && (
+                              <span className="flex items-center gap-1 text-gray-400 dark:text-gray-500">
+                                <Receipt className="h-3 w-3" />
+                                <span className="font-mono text-[10px] bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded">
+                                  {p.receiptNo}
+                                </span>
+                              </span>
+                            )}
+                          </div>
+                          {p.status !== 'PAID' && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="text-[10px] h-6 px-2 text-emerald-600 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
+                              onClick={() => setMarkPaidId(p.id)}
+                            >
+                              Mark Paid
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </motion.div>
             );
           })}
         </div>
       ) : (
         <div className="text-center py-8">
           <CreditCard className="h-10 w-10 text-gray-300 mx-auto mb-2" />
-          <p className="text-gray-500 text-sm">No payments found</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm">No payments found</p>
         </div>
       )}
 
