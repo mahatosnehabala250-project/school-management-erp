@@ -32,8 +32,32 @@ import {
   Clock,
   Loader2,
   Megaphone,
+  Search,
 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0 },
+};
+
+function getRelativeTime(dateStr: string): string {
+  const now = new Date();
+  const date = new Date(dateStr);
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMins < 1) return 'Just now';
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays === 1) return 'Yesterday';
+  if (diffDays < 7) return `${diffDays} days ago`;
+  if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+  return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
 
 interface NoticeItem {
   id: string;
@@ -45,12 +69,20 @@ interface NoticeItem {
   createdAt: string;
 }
 
-const priorityConfig: Record<string, { color: string; icon: any; bg: string }> = {
-  URGENT: { color: 'text-red-700 bg-red-100 border-red-200', icon: AlertTriangle, bg: 'bg-red-50' },
-  HIGH: { color: 'text-orange-700 bg-orange-100 border-orange-200', icon: AlertCircle, bg: 'bg-orange-50' },
-  MEDIUM: { color: 'text-amber-700 bg-amber-100 border-amber-200', icon: Info, bg: 'bg-amber-50' },
-  LOW: { color: 'text-gray-700 bg-gray-100 border-gray-200', icon: Bell, bg: 'bg-gray-50' },
+const priorityConfig: Record<string, { color: string; icon: any; bg: string; borderGradient: string; dotColor: string }> = {
+  URGENT: { color: 'text-red-700 bg-red-100 border-red-200', icon: AlertTriangle, bg: 'bg-red-50', borderGradient: 'from-red-500 to-rose-500', dotColor: 'bg-red-500' },
+  HIGH: { color: 'text-orange-700 bg-orange-100 border-orange-200', icon: AlertCircle, bg: 'bg-orange-50', borderGradient: 'from-orange-500 to-amber-500', dotColor: 'bg-orange-500' },
+  MEDIUM: { color: 'text-amber-700 bg-amber-100 border-amber-200', icon: Info, bg: 'bg-amber-50', borderGradient: 'from-amber-500 to-yellow-500', dotColor: 'bg-amber-500' },
+  LOW: { color: 'text-gray-700 bg-gray-100 border-gray-200', icon: Bell, bg: 'bg-gray-50', borderGradient: 'from-gray-400 to-gray-500', dotColor: 'bg-gray-400' },
 };
+
+const priorityFilters = [
+  { key: 'all', label: 'All', dotColor: 'bg-emerald-500' },
+  { key: 'URGENT', label: 'Urgent', dotColor: 'bg-red-500' },
+  { key: 'HIGH', label: 'High', dotColor: 'bg-orange-500' },
+  { key: 'MEDIUM', label: 'Medium', dotColor: 'bg-amber-500' },
+  { key: 'LOW', label: 'Low', dotColor: 'bg-gray-400' },
+];
 
 export default function NoticeBoard() {
   const { user } = useStore();
@@ -58,6 +90,8 @@ export default function NoticeBoard() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [priorityFilter, setPriorityFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     async function fetchNotices() {
@@ -92,80 +126,168 @@ export default function NoticeBoard() {
     }
   };
 
+  const filteredNotices = notices.filter((n) => {
+    const matchPriority = priorityFilter === 'all' || n.priority === priorityFilter;
+    const matchSearch = n.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      n.content.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchPriority && matchSearch;
+  });
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      {/* Header */}
+      <motion.div
+        className="flex items-center justify-between"
+        {...fadeInUp}
+        transition={{ duration: 0.3 }}
+      >
         <div>
           <h1 className="text-xl font-bold text-gray-900">Notice Board</h1>
-          <p className="text-sm text-gray-500 mt-0.5">{notices.length} notices</p>
+          <p className="text-sm text-gray-500 mt-0.5">{filteredNotices.length} notices</p>
         </div>
         {user?.role === 'ADMIN' && (
           <Button
             onClick={() => setShowForm(true)}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white"
+            className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-md shadow-emerald-200"
             size="sm"
           >
             <Plus className="h-4 w-4 mr-1" /> New Notice
           </Button>
         )}
-      </div>
+      </motion.div>
+
+      {/* Search Bar */}
+      <motion.div
+        className="relative"
+        {...fadeInUp}
+        transition={{ duration: 0.3, delay: 0.08 }}
+      >
+        <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-emerald-100/60 to-teal-100/60 pointer-events-none" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500 z-10" />
+        <Input
+          placeholder="Search notices..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-9 relative z-10 border-emerald-200 focus-visible:ring-emerald-400 bg-white/80"
+        />
+      </motion.div>
+
+      {/* Priority Filter Row */}
+      <motion.div
+        className="flex items-center gap-2 overflow-x-auto pb-1"
+        {...fadeInUp}
+        transition={{ duration: 0.3, delay: 0.12 }}
+      >
+        {priorityFilters.map((f) => (
+          <button
+            key={f.key}
+            onClick={() => setPriorityFilter(f.key)}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 whitespace-nowrap ${
+              priorityFilter === f.key
+                ? 'bg-emerald-100 text-emerald-700 shadow-sm'
+                : 'bg-gray-50 text-gray-500 hover:bg-gray-100'
+            }`}
+          >
+            <div className={`h-2 w-2 rounded-full ${priorityFilter === f.key ? 'bg-emerald-500' : f.dotColor}`} />
+            {f.label}
+          </button>
+        ))}
+      </motion.div>
 
       {/* Notice List */}
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}
         </div>
-      ) : notices.length > 0 ? (
+      ) : filteredNotices.length > 0 ? (
         <div className="space-y-3">
-          {notices.map((notice) => {
+          {filteredNotices.map((notice, idx) => {
             const config = priorityConfig[notice.priority] || priorityConfig.MEDIUM;
             const PriorityIcon = config.icon;
             const isExpanded = expandedId === notice.id;
 
             return (
-              <Card
+              <motion.div
                 key={notice.id}
-                className={`border-0 shadow-sm hover:shadow-md transition-all cursor-pointer ${config.bg}`}
-                onClick={() => setExpandedId(isExpanded ? null : notice.id)}
+                {...fadeInUp}
+                transition={{ duration: 0.35, delay: 0.08 * idx }}
               >
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-3">
-                    <div className={`flex h-9 w-9 items-center justify-center rounded-full shrink-0 ${config.color.split(' ')[1]}`}>
-                      <PriorityIcon className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-sm font-semibold text-gray-900">{notice.title}</h3>
-                        <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${config.color}`}>
-                          {notice.priority}
-                        </Badge>
-                        {notice.targetAudience !== 'ALL' && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-white text-gray-500 border-gray-200">
-                            {notice.targetAudience}
-                          </Badge>
-                        )}
+                <Card
+                  className={`border-0 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer rounded-xl overflow-hidden ${config.bg}`}
+                  onClick={() => setExpandedId(isExpanded ? null : notice.id)}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex">
+                      {/* Gradient left border */}
+                      <div className={`w-1 rounded-full bg-gradient-to-b ${config.borderGradient} shrink-0 mr-3`} />
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <div className={`flex h-9 w-9 items-center justify-center rounded-full shrink-0 ${config.color.split(' ')[1]}`}>
+                          <PriorityIcon className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="text-sm font-semibold text-gray-900">{notice.title}</h3>
+                            <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${config.color}`}>
+                              {notice.priority}
+                            </Badge>
+                            {notice.targetAudience !== 'ALL' && (
+                              <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-white/80 text-gray-500 border-gray-200">
+                                {notice.targetAudience}
+                              </Badge>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
+                            <span>{notice.authorName}</span>
+                            <span>•</span>
+                            <span className="flex items-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              {getRelativeTime(notice.createdAt)}
+                            </span>
+                          </div>
+                          <p className={`text-sm text-gray-600 mt-2 transition-all duration-200 ${isExpanded ? 'line-clamp-none' : 'line-clamp-2'}`}>
+                            {notice.content}
+                          </p>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
-                        <span>{notice.authorName}</span>
-                        <span>•</span>
-                        <span>{new Date(notice.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                      </div>
-                      <p className={`text-sm text-gray-600 mt-2 transition-all ${isExpanded ? 'line-clamp-none' : 'line-clamp-2'}`}>
-                        {notice.content}
-                      </p>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </motion.div>
             );
           })}
         </div>
       ) : (
-        <div className="text-center py-12">
-          <Megaphone className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-500 font-medium">No notices yet</p>
-          <p className="text-gray-400 text-sm mt-1">Notices will appear here when published</p>
-        </div>
+        <motion.div
+          className="text-center py-16"
+          {...fadeInUp}
+          transition={{ duration: 0.4 }}
+        >
+          <div className="relative inline-flex items-center justify-center mb-4">
+            <div className="absolute h-24 w-24 rounded-full bg-emerald-50" />
+            <div className="absolute h-18 w-18 rounded-full bg-emerald-100/60" style={{ width: '72px', height: '72px' }} />
+            <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
+              <Megaphone className="h-8 w-8 text-emerald-400" />
+            </div>
+          </div>
+          <p className="text-gray-700 font-semibold text-base">
+            {searchQuery || priorityFilter !== 'all' ? 'No matching notices' : 'No notices yet'}
+          </p>
+          <p className="text-gray-400 text-sm mt-1.5 max-w-xs mx-auto">
+            {searchQuery || priorityFilter !== 'all'
+              ? 'Try adjusting your search or filters'
+              : 'Notices will appear here when published'}
+          </p>
+          {(searchQuery || priorityFilter !== 'all') && (
+            <Button
+              variant="outline"
+              className="mt-4 border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+              size="sm"
+              onClick={() => { setSearchQuery(''); setPriorityFilter('all'); }}
+            >
+              Clear Filters
+            </Button>
+          )}
+        </motion.div>
       )}
 
       <NoticeForm
@@ -207,51 +329,85 @@ function NoticeForm({
     }
   };
 
+  const currentPriorityConfig = priorityConfig[priority] || priorityConfig.MEDIUM;
+
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-lg font-bold text-gray-900">Publish New Notice</DialogTitle>
-        </DialogHeader>
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto rounded-xl">
+        {/* Gradient Header */}
+        <div className="bg-gradient-to-r from-emerald-600 to-teal-600 -mx-6 -mt-6 px-6 pt-6 pb-4 rounded-t-xl">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold text-white flex items-center gap-2">
+              <Megaphone className="h-5 w-5" />
+              Publish New Notice
+            </DialogTitle>
+            <p className="text-emerald-100 text-sm mt-0.5">Your notice will be visible to the selected audience</p>
+          </DialogHeader>
+        </div>
         <form onSubmit={handleSubmit} className="space-y-4 mt-2">
-          <div className="space-y-1">
-            <Label>Title *</Label>
+          <div className="space-y-1.5">
+            <Label className="text-gray-700 font-medium">Title *</Label>
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Notice title"
               required
+              className="border-gray-200 focus-visible:ring-emerald-400 focus-visible:border-emerald-400"
             />
           </div>
-          <div className="space-y-1">
-            <Label>Content *</Label>
+          <div className="space-y-1.5">
+            <Label className="text-gray-700 font-medium">Content *</Label>
             <Textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Write the notice content here..."
               rows={5}
               required
+              className="border-gray-200 focus-visible:ring-emerald-400 focus-visible:border-emerald-400 resize-none"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label>Priority</Label>
+            <div className="space-y-1.5">
+              <Label className="text-gray-700 font-medium">Priority</Label>
               <Select value={priority} onValueChange={setPriority}>
-                <SelectTrigger>
-                  <SelectValue />
+                <SelectTrigger className="border-gray-200">
+                  <div className="flex items-center gap-2">
+                    <div className={`h-2.5 w-2.5 rounded-full ${currentPriorityConfig.dotColor}`} />
+                    <SelectValue />
+                  </div>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="LOW">Low</SelectItem>
-                  <SelectItem value="MEDIUM">Medium</SelectItem>
-                  <SelectItem value="HIGH">High</SelectItem>
-                  <SelectItem value="URGENT">Urgent</SelectItem>
+                  <SelectItem value="LOW">
+                    <div className="flex items-center gap-2">
+                      <div className="h-2 w-2 rounded-full bg-gray-400" />
+                      Low
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="MEDIUM">
+                    <div className="flex items-center gap-2">
+                      <div className="h-2 w-2 rounded-full bg-amber-500" />
+                      Medium
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="HIGH">
+                    <div className="flex items-center gap-2">
+                      <div className="h-2 w-2 rounded-full bg-orange-500" />
+                      High
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="URGENT">
+                    <div className="flex items-center gap-2">
+                      <div className="h-2 w-2 rounded-full bg-red-500" />
+                      Urgent
+                    </div>
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1">
-              <Label>Audience</Label>
+            <div className="space-y-1.5">
+              <Label className="text-gray-700 font-medium">Audience</Label>
               <Select value={targetAudience} onValueChange={setTargetAudience}>
-                <SelectTrigger>
+                <SelectTrigger className="border-gray-200">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -264,12 +420,12 @@ function NoticeForm({
             </div>
           </div>
           <div className="flex gap-3 pt-2">
-            <Button type="button" variant="outline" onClick={onClose} className="flex-1">
+            <Button type="button" variant="outline" onClick={onClose} className="flex-1 border-gray-200 hover:bg-gray-50">
               Cancel
             </Button>
             <Button
               type="submit"
-              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-md shadow-emerald-200"
               disabled={loading}
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Bell className="h-4 w-4 mr-2" />}

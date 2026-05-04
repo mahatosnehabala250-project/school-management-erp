@@ -4,10 +4,10 @@ import { hashPassword } from '@/lib/auth';
 async function seed() {
   console.log('🌱 Seeding database...');
 
-  // Clear existing data
-  const tables = ['Attendance', 'Mark', 'Exam', 'FeePayment', 'FeeStructure', 'Notice', 'ClassSubject', 'TeacherClassAssignment', 'StudentProfile', 'ParentProfile', 'TeacherProfile', 'User', 'Subject', 'Class'];
+  // Clear existing data (order matters: child tables first, then parent tables)
+  const tables = ['leaveRequest', 'calendarEvent', 'attendance', 'mark', 'exam', 'feePayment', 'feeStructure', 'notice', 'classSubject', 'teacherClassAssignment', 'homework', 'timetableSlot', 'studentProfile', 'parentProfile', 'teacherProfile', 'user', 'subject', 'class'];
   for (const t of tables) {
-    try { await (db as any)[t.toLowerCase()].deleteMany(); } catch {}
+    try { await (db as any)[t].deleteMany(); } catch {}
   }
 
   // ─── Classes ──────────────────────────────────────────────
@@ -190,6 +190,48 @@ async function seed() {
   ];
   await db.notice.createMany({
     data: noticeData.map(n => ({ title: n.title, content: n.content, priority: n.priority, targetAudience: n.targetAudience, authorId: admin.id })),
+  });
+
+  // ─── Leave Requests ─────────────────────────────────────
+  const leaveData = [
+    { studentId: students[0].id, startDate: '2025-03-10', endDate: '2025-03-11', reason: 'Family function - attending cousin wedding', status: 'APPROVED', approvedBy: admin.id, approvedAt: '2025-03-08' },
+    { studentId: students[2].id, startDate: '2025-03-15', endDate: '2025-03-16', reason: 'Medical appointment - dental checkup', status: 'APPROVED', approvedBy: t1User.id, approvedAt: '2025-03-13' },
+    { studentId: students[4].id, startDate: '2025-03-20', endDate: '2025-03-22', reason: 'Going out of station for family emergency', status: 'REJECTED', approvedBy: admin.id, approvedAt: '2025-03-19' },
+    { studentId: students[1].id, startDate: '2025-03-25', endDate: '2025-03-26', reason: 'Fever and cold - advised rest by doctor', status: 'PENDING' },
+    { studentId: students[6].id, startDate: '2025-03-28', endDate: '2025-03-29', reason: 'Attending sibling graduation ceremony', status: 'PENDING' },
+  ];
+  await db.leaveRequest.createMany({
+    data: leaveData.map(l => ({
+      studentId: l.studentId,
+      startDate: new Date(l.startDate),
+      endDate: new Date(l.endDate),
+      reason: l.reason,
+      status: l.status,
+      ...(l.approvedBy ? { approvedBy: l.approvedBy, approvedAt: new Date(l.approvedAt!) } : {}),
+    })),
+  });
+
+  // ─── Calendar Events ────────────────────────────────────
+  const calendarData = [
+    { title: 'Republic Day', description: 'National holiday - flag hoisting and cultural program in school', eventType: 'HOLIDAY', startDate: '2025-01-26', endDate: '2025-01-26', color: '#EF4444' },
+    { title: 'Annual Sports Day', description: 'Inter-house athletics and sports competition on school grounds', eventType: 'EVENT', startDate: '2025-02-15', endDate: '2025-02-15', color: '#3B82F6' },
+    { title: 'Annual Day Celebration', description: 'Cultural program, prize distribution, and chief guest address', eventType: 'EVENT', startDate: '2025-03-20', endDate: '2025-03-20', color: '#8B5CF6' },
+    { title: 'Parent-Teacher Meeting', description: 'Monthly PTM to discuss student progress and upcoming exams', eventType: 'MEETING', startDate: '2025-06-14', endDate: '2025-06-14', color: '#F59E0B' },
+    { title: 'Mid-Term Examinations', description: 'Mid-term exams for all classes - Hindi, English, Maths, Science, SST', eventType: 'EXAM', startDate: '2025-07-10', endDate: '2025-07-18', color: '#EF4444' },
+    { title: 'Summer Vacation', description: 'School closes for summer break. Reopens on July 1st.', eventType: 'HOLIDAY', startDate: '2025-05-01', endDate: '2025-06-30', color: '#10B981' },
+    { title: 'Diwali Vacation', description: 'School closed for Diwali celebrations. Happy Diwali!', eventType: 'HOLIDAY', startDate: '2025-10-18', endDate: '2025-10-25', color: '#F97316' },
+    { title: 'Independence Day', description: 'Independence Day celebration - flag hoisting, patriotic songs, and speeches', eventType: 'HOLIDAY', startDate: '2025-08-15', endDate: '2025-08-15', color: '#EF4444' },
+  ];
+  await db.calendarEvent.createMany({
+    data: calendarData.map(e => ({
+      title: e.title,
+      description: e.description,
+      eventType: e.eventType,
+      startDate: new Date(e.startDate),
+      endDate: new Date(e.endDate),
+      isAllDay: true,
+      color: e.color,
+    })),
   });
 
   console.log('✅ Seed completed!');

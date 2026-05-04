@@ -29,7 +29,7 @@ function getInitials(name: string): string {
 }
 
 export default function Header() {
-  const { user, logout } = useStore();
+  const { user, logout, navigate } = useStore();
 
   if (!user) return null;
 
@@ -53,10 +53,14 @@ export default function Header() {
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Avatar with initials */}
-            <div className={`flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br ${gradient} text-white text-xs font-bold shadow-sm`}>
+            {/* Avatar with initials - clickable to profile */}
+            <button
+              onClick={() => navigate('profile')}
+              className={`flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br ${gradient} text-white text-xs font-bold shadow-sm hover:opacity-90 transition-opacity cursor-pointer`}
+              aria-label="View Profile"
+            >
               {getInitials(user.name)}
-            </div>
+            </button>
 
             <div className="hidden sm:block text-right">
               <p className="text-sm font-semibold text-gray-900 leading-tight">{user.name}</p>

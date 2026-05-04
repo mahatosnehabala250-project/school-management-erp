@@ -25,8 +25,16 @@ import {
   Users,
   History,
   BarChart3,
+  CalendarDays,
+  ClipboardList,
 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0 },
+};
 
 interface ClassItem {
   id: string;
@@ -125,20 +133,30 @@ export default function AttendanceMarking() {
   const presentCount = students.filter((s) => s.status === 'PRESENT').length;
   const absentCount = students.filter((s) => s.status === 'ABSENT').length;
   const lateCount = students.filter((s) => s.status === 'LATE').length;
+  const total = students.length;
+
+  const presentPct = total > 0 ? Math.round((presentCount / total) * 100) : 0;
+  const absentPct = total > 0 ? Math.round((absentCount / total) * 100) : 0;
+  const latePct = total > 0 ? Math.round((lateCount / total) * 100) : 0;
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      {/* Header */}
+      <motion.div
+        className="flex items-center justify-between"
+        {...fadeInUp}
+        transition={{ duration: 0.3 }}
+      >
         <div>
           <h1 className="text-xl font-bold text-gray-900">Attendance</h1>
           <p className="text-sm text-gray-500 mt-0.5">Mark daily attendance</p>
         </div>
         {(user?.role === 'ADMIN' || user?.role === 'TEACHER') && (
-          <Button onClick={() => useStore.getState().navigate('attendance-summary')} variant="outline" size="sm" className="text-emerald-600">
+          <Button onClick={() => useStore.getState().navigate('attendance-summary')} variant="outline" size="sm" className="text-emerald-600 border-emerald-200 hover:bg-emerald-50">
             <BarChart3 className="h-4 w-4 mr-1" /> Summary
           </Button>
         )}
-      </div>
+      </motion.div>
 
       <Tabs defaultValue="marking">
         <TabsList>
@@ -148,9 +166,13 @@ export default function AttendanceMarking() {
 
         <TabsContent value="marking">
           {/* Class & Date Selector */}
-          <div className="flex flex-col sm:flex-row gap-3 mb-4">
+          <motion.div
+            className="flex flex-col sm:flex-row gap-3 mb-4"
+            {...fadeInUp}
+            transition={{ duration: 0.3, delay: 0.08 }}
+          >
             <Select value={selectedClass} onValueChange={setSelectedClass}>
-              <SelectTrigger className="flex-1">
+              <SelectTrigger className="flex-1 border-emerald-200">
                 <SelectValue placeholder="Select Class" />
               </SelectTrigger>
               <SelectContent>
@@ -161,20 +183,73 @@ export default function AttendanceMarking() {
                 ))}
               </SelectContent>
             </Select>
-            <Input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="w-full sm:w-auto"
-            />
-          </div>
+            <div className="relative">
+              <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-400 pointer-events-none" />
+              <Input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full sm:w-auto pl-9 border-emerald-200 focus-visible:ring-emerald-400"
+              />
+            </div>
+          </motion.div>
 
           {selectedClass && !loading && students.length > 0 && (
-            <div className="flex gap-3 mb-4">
-              <Badge className="bg-emerald-100 text-emerald-700 border-0">Present: {presentCount}</Badge>
-              <Badge className="bg-red-100 text-red-700 border-0">Absent: {absentCount}</Badge>
-              <Badge className="bg-amber-100 text-amber-700 border-0">Late: {lateCount}</Badge>
-            </div>
+            <motion.div
+              {...fadeInUp}
+              transition={{ duration: 0.3, delay: 0.12 }}
+            >
+              {/* Attendance Progress Bar */}
+              <Card className="border-0 shadow-sm rounded-xl mb-4 overflow-hidden">
+                <CardContent className="p-4">
+                  {/* Stacked Progress Bar */}
+                  <div className="flex h-3 rounded-full overflow-hidden bg-gray-100 mb-3">
+                    {presentPct > 0 && (
+                      <motion.div
+                        className="bg-gradient-to-r from-emerald-400 to-emerald-500"
+                        initial={{ width: 0 }}
+                        animate={{ width: `${presentPct}%` }}
+                        transition={{ duration: 0.6, ease: 'easeOut' }}
+                      />
+                    )}
+                    {absentPct > 0 && (
+                      <motion.div
+                        className="bg-gradient-to-r from-red-400 to-red-500"
+                        initial={{ width: 0 }}
+                        animate={{ width: `${absentPct}%` }}
+                        transition={{ duration: 0.6, ease: 'easeOut', delay: 0.1 }}
+                      />
+                    )}
+                    {latePct > 0 && (
+                      <motion.div
+                        className="bg-gradient-to-r from-amber-400 to-amber-500"
+                        initial={{ width: 0 }}
+                        animate={{ width: `${latePct}%` }}
+                        transition={{ duration: 0.6, ease: 'easeOut', delay: 0.2 }}
+                      />
+                    )}
+                  </div>
+                  {/* Stats Row */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <div className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                      <span className="text-xs font-medium text-gray-600">Present</span>
+                      <span className="text-xs font-bold text-emerald-600">{presentPct}%</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <div className="h-2.5 w-2.5 rounded-full bg-red-500" />
+                      <span className="text-xs font-medium text-gray-600">Absent</span>
+                      <span className="text-xs font-bold text-red-600">{absentPct}%</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <div className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+                      <span className="text-xs font-medium text-gray-600">Late</span>
+                      <span className="text-xs font-bold text-amber-600">{latePct}%</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
           )}
 
           {/* Student List */}
@@ -185,55 +260,111 @@ export default function AttendanceMarking() {
               ))}
             </div>
           ) : !selectedClass ? (
-            <Card className="border-0 shadow-sm">
-              <CardContent className="py-12 text-center">
-                <ClipboardCheck className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-                <p className="text-gray-500 font-medium">Select a class to begin</p>
-              </CardContent>
-            </Card>
+            <motion.div
+              {...fadeInUp}
+              transition={{ duration: 0.4, delay: 0.1 }}
+            >
+              <Card className="border-0 shadow-sm rounded-xl">
+                <CardContent className="py-16 text-center">
+                  <div className="relative inline-flex items-center justify-center mb-4">
+                    <div className="absolute h-24 w-24 rounded-full bg-emerald-50" />
+                    <div className="absolute h-18 w-18 rounded-full bg-emerald-100/60" style={{ width: '72px', height: '72px' }} />
+                    <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
+                      <ClipboardList className="h-8 w-8 text-emerald-400" />
+                    </div>
+                  </div>
+                  <p className="text-gray-700 font-semibold text-base">Select a class to begin</p>
+                  <p className="text-gray-400 text-sm mt-1.5 max-w-xs mx-auto">Choose a class and date above to start marking attendance</p>
+                </CardContent>
+              </Card>
+            </motion.div>
           ) : (
             <div className="space-y-2">
-              {students.map((student) => (
-                <Card key={student.id} className="border-0 shadow-sm">
-                  <CardContent className="p-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <span className="text-xs font-mono text-gray-400 w-6 text-center shrink-0">
-                          {student.rollNumber}
-                        </span>
-                        <span className="text-sm font-medium text-gray-900 truncate">{student.name}</span>
+              {students.map((student, idx) => {
+                const isActivePresent = student.status === 'PRESENT';
+                const isActiveAbsent = student.status === 'ABSENT';
+                const isActiveLate = student.status === 'LATE';
+
+                return (
+                  <motion.div
+                    key={student.id}
+                    {...fadeInUp}
+                    transition={{ duration: 0.3, delay: 0.06 * idx }}
+                  >
+                    <Card className="border-0 shadow-sm rounded-xl">
+                      <CardContent className="p-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <span className="text-xs font-mono text-gray-400 w-6 text-center shrink-0">
+                              {student.rollNumber}
+                            </span>
+                            <span className="text-sm font-medium text-gray-900 truncate">{student.name}</span>
+                          </div>
+                          <button
+                            onClick={() => toggleStatus(student.id)}
+                            className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 shrink-0 ${
+                              isActivePresent
+                                ? 'bg-emerald-100 text-emerald-700 shadow-sm shadow-emerald-100'
+                                : isActiveAbsent
+                                ? 'bg-red-100 text-red-700 shadow-sm shadow-red-100'
+                                : 'bg-amber-100 text-amber-700 shadow-sm shadow-amber-100'
+                            }`}
+                          >
+                            {student.status === 'PRESENT' && <CheckCircle2 className="h-3.5 w-3.5" />}
+                            {student.status === 'ABSENT' && <XCircle className="h-3.5 w-3.5" />}
+                            {student.status === 'LATE' && <Clock className="h-3.5 w-3.5" />}
+                            {student.status}
+                          </button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                );
+              })}
+
+              {/* Summary Row */}
+              {students.length > 0 && (
+                <motion.div
+                  {...fadeInUp}
+                  transition={{ duration: 0.3, delay: 0.06 * students.length }}
+                >
+                  <Card className="border-0 shadow-sm rounded-xl bg-gradient-to-r from-gray-50 to-gray-100/50">
+                    <CardContent className="p-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Summary</span>
+                        <div className="flex items-center gap-3">
+                          <Badge className="bg-emerald-100 text-emerald-700 border-0 font-semibold">
+                            <CheckCircle2 className="h-3 w-3 mr-1" /> {presentCount} Present
+                          </Badge>
+                          <Badge className="bg-red-100 text-red-700 border-0 font-semibold">
+                            <XCircle className="h-3 w-3 mr-1" /> {absentCount} Absent
+                          </Badge>
+                          <Badge className="bg-amber-100 text-amber-700 border-0 font-semibold">
+                            <Clock className="h-3 w-3 mr-1" /> {lateCount} Late
+                          </Badge>
+                        </div>
                       </div>
-                      <button
-                        onClick={() => toggleStatus(student.id)}
-                        className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all shrink-0 ${
-                          student.status === 'PRESENT'
-                            ? 'bg-emerald-100 text-emerald-700'
-                            : student.status === 'ABSENT'
-                            ? 'bg-red-100 text-red-700'
-                            : 'bg-amber-100 text-amber-700'
-                        }`}
-                      >
-                        {student.status === 'PRESENT' && <CheckCircle2 className="h-3.5 w-3.5" />}
-                        {student.status === 'ABSENT' && <XCircle className="h-3.5 w-3.5" />}
-                        {student.status === 'LATE' && <Clock className="h-3.5 w-3.5" />}
-                        {student.status}
-                      </button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              )}
             </div>
           )}
 
           {/* Save Button */}
           {selectedClass && !loading && students.length > 0 && (
-            <Button
-              onClick={handleSave}
-              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white mt-4"
-              disabled={saving}
+            <motion.div
+              {...fadeInUp}
+              transition={{ duration: 0.3, delay: 0.06 * (students.length + 1) }}
             >
-              {saving ? 'Saving...' : <><Save className="h-4 w-4 mr-1" /> Save Attendance</>}
-            </Button>
+              <Button
+                onClick={handleSave}
+                className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white mt-4 shadow-lg shadow-emerald-200 transition-all duration-200"
+                disabled={saving}
+              >
+                {saving ? 'Saving...' : <><Save className="h-4 w-4 mr-1" /> Save Attendance</>}
+              </Button>
+            </motion.div>
           )}
         </TabsContent>
 
@@ -281,7 +412,7 @@ function AttendanceHistory() {
   }, []);
 
   return (
-    <Card className="border-0 shadow-sm">
+    <Card className="border-0 shadow-sm rounded-xl">
       <CardContent className="pt-4">
         {loading ? (
           <div className="space-y-2">
@@ -291,21 +422,32 @@ function AttendanceHistory() {
           <div className="space-y-2">
             {history.map((h, idx) => {
               const percent = Math.round((h.present / h.total) * 100);
+              const presentWidth = Math.round((h.present / h.total) * 100);
+              const absentWidth = Math.round((h.absent / h.total) * 100);
               return (
-                <div key={idx} className="flex items-center justify-between rounded-lg border p-3">
-                  <div>
+                <motion.div
+                  key={idx}
+                  {...fadeInUp}
+                  transition={{ duration: 0.3, delay: 0.08 * idx }}
+                  className="flex items-center justify-between rounded-xl border border-gray-100 p-3 bg-white shadow-sm"
+                >
+                  <div className="min-w-0 flex-1 mr-3">
                     <p className="text-sm font-medium text-gray-900">
                       {new Date(h.date).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
+                    <div className="flex h-1.5 rounded-full overflow-hidden bg-gray-100 mt-1.5">
+                      <div className="bg-emerald-400" style={{ width: `${presentWidth}%` }} />
+                      <div className="bg-red-400" style={{ width: `${absentWidth}%` }} />
+                    </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-emerald-600 font-medium">{h.present} present</span>
-                    <span className="text-xs text-red-500 font-medium">{h.absent} absent</span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-xs text-emerald-600 font-medium">{h.present}P</span>
+                    <span className="text-xs text-red-500 font-medium">{h.absent}A</span>
                     <Badge className={`border-0 text-xs font-bold ${percent >= 90 ? 'bg-emerald-100 text-emerald-700' : percent >= 75 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'}`}>
                       {percent}%
                     </Badge>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>

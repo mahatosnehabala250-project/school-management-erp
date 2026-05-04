@@ -26,6 +26,10 @@ import FeeStructureList from '@/components/fees/FeeStructureList';
 import NoticeBoard from '@/components/notices/NoticeBoard';
 import HomeworkBoard from '@/components/homework/HomeworkBoard';
 import TimetableView from '@/components/timetable/TimetableView';
+import ProfilePage from '@/components/profile/ProfilePage';
+import LeaveBoard from '@/components/leaves/LeaveBoard';
+import CalendarView from '@/components/calendar/CalendarView';
+import TeacherList from '@/components/teachers/TeacherList';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -63,6 +67,9 @@ function ViewRenderer() {
   if (currentView === 'fee-payments') return <FeePaymentList />;
   if (currentView === 'fee-structures') return <FeeStructureList />;
 
+  // Teachers / Staff
+  if (currentView === 'teachers') return <TeacherList />;
+
   // Notices
   if (currentView === 'notices') return <NoticeBoard />;
 
@@ -71,6 +78,15 @@ function ViewRenderer() {
 
   // Timetable
   if (currentView === 'timetable') return <TimetableView />;
+
+  // Profile
+  if (currentView === 'profile') return <ProfilePage />;
+
+  // Leaves
+  if (currentView === 'leaves') return <LeaveBoard />;
+
+  // Calendar
+  if (currentView === 'calendar') return <CalendarView />;
 
   return (
     <div className="flex items-center justify-center p-8">

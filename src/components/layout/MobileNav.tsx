@@ -10,6 +10,9 @@ import {
   Bell,
   BookOpen,
   CalendarDays,
+  Briefcase,
+  CalendarRange,
+  CalendarOff,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -23,12 +26,15 @@ interface NavItem {
 const navItems: NavItem[] = [
   { id: 'dashboard', label: 'Home', icon: LayoutDashboard, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'] },
   { id: 'students', label: 'Students', icon: Users, roles: ['ADMIN'] },
+  { id: 'teachers', label: 'Staff', icon: Briefcase, roles: ['ADMIN'] },
   { id: 'attendance', label: 'Attendance', icon: ClipboardCheck, roles: ['ADMIN', 'TEACHER', 'PARENT'] },
   { id: 'exams', label: 'Exams', icon: FileText, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'] },
   { id: 'fees', label: 'Fees', icon: IndianRupee, roles: ['ADMIN', 'PARENT'] },
   { id: 'homework', label: 'Homework', icon: BookOpen, roles: ['TEACHER', 'PARENT', 'STUDENT'] },
   { id: 'timetable', label: 'Timetable', icon: CalendarDays, roles: ['TEACHER', 'PARENT', 'STUDENT'] },
   { id: 'notices', label: 'Notices', icon: Bell, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'] },
+  { id: 'calendar', label: 'Calendar', icon: CalendarRange, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'] },
+  { id: 'leaves', label: 'Leaves', icon: CalendarOff, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'] },
 ];
 
 export default function MobileNav() {
