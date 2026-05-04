@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { apiFetch } from '@/lib/api';
 import { useStore } from '@/store';
+import { motion } from 'framer-motion';
 import {
   ClipboardCheck,
   FileText,
@@ -16,6 +17,7 @@ import {
   BookOpen,
   TrendingUp,
   ArrowRight,
+  CalendarDays,
 } from 'lucide-react';
 
 interface StudentDashboardData {
@@ -184,6 +186,52 @@ export default function StudentDashboard() {
             )}
           </CardContent>
         </Card>
+      </div>
+
+      {/* Quick Links: Homework & Timetable */}
+      <div className="grid grid-cols-2 gap-4">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.2 }}
+        >
+          <Card
+            className="border-0 shadow-sm rounded-xl cursor-pointer hover:shadow-md transition-all"
+            onClick={() => navigate('homework')}
+          >
+            <CardContent className="p-4 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 shrink-0">
+                <BookOpen className="h-5 w-5 text-emerald-600" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-gray-900">My Homework</p>
+                <p className="text-xs text-gray-500">View assignments &amp; deadlines</p>
+              </div>
+              <ArrowRight className="h-4 w-4 text-gray-400 shrink-0" />
+            </CardContent>
+          </Card>
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.25 }}
+        >
+          <Card
+            className="border-0 shadow-sm rounded-xl cursor-pointer hover:shadow-md transition-all"
+            onClick={() => navigate('timetable')}
+          >
+            <CardContent className="p-4 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100 shrink-0">
+                <CalendarDays className="h-5 w-5 text-teal-600" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-gray-900">My Timetable</p>
+                <p className="text-xs text-gray-500">Weekly class schedule</p>
+              </div>
+              <ArrowRight className="h-4 w-4 text-gray-400 shrink-0" />
+            </CardContent>
+          </Card>
+        </motion.div>
       </div>
     </div>
   );

@@ -1,0 +1,103 @@
+import { NextResponse } from 'next/server';
+import { db } from '@/lib/db';
+
+function getUserFromRequest(request: Request) {
+  const authHeader = request.headers.get('Authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  try {
+    const decoded = Buffer.from(authHeader.split(' ')[1], 'base64').toString('utf-8');
+    const [userId, role] = decoded.split(':');
+    return { userId, role };
+  } catch { return null; }
+}
+
+export async function GET(request: Request) {
+  try {
+    const auth = getUserFromRequest(request);
+    if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+
+    const { searchParams } = new URL(request.url);
+    const classId = searchParams.get('classId');
+    const day = searchParams.get('day');
+
+    if (!classId) {
+      return NextResponse.json({ message: 'classId is required' }, { status: 400 });
+    }
+
+    // For students and parents, verify they have access to this class
+    if (auth.role === 'STUDENT') {
+      const student = await db.studentProfile.findUnique({
+        where: { userId: auth.userId },
+        select: { classId: true },
+      });
+      if (!student || student.classId !== classId) {
+        return NextResponse.json({ message: 'Not authorized' }, { status: 403 });
+      }
+    } else if (auth.role === 'PARENT') {
+      const parent = await db.parentProfile.findUnique({
+        where: { userId: auth.userId },
+        include: { children: { select: { classId: true } } },
+      });
+      if (!parent || !parent.children.some(c => c.classId === classId)) {
+        return NextResponse.json({ message: 'Not authorized' }, { status: 403 });
+      }
+    } else if (auth.role === 'TEACHER') {
+      const assignment = await db.teacherClassAssignment.findFirst({
+        where: { teacherId: auth.userId, classId },
+      });
+      if (!assignment) {
+        return NextResponse.json({ message: 'Not authorized for this class' }, { status: 403 });
+      }
+    }
+
+    // Build where clause
+    const where: Record<string, unknown> = { classId };
+    if (day) where.day = day;
+
+    const slots = await db.timetableSlot.findMany({
+      where,
+      include: {
+        subject: { select: { id: true, name: true, code: true } },
+      },
+      orderBy: [{ day: 'asc' }, { startTime: 'asc' }],
+    });
+
+    return NextResponse.json(slots);
+  } catch (error) {
+    console.error('Timetable GET error:', error);
+    return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const auth = getUserFromRequest(request);
+    if (!auth || auth.role !== 'ADMIN') {
+      return NextResponse.json({ message: 'Only admin can create timetable slots' }, { status: 403 });
+    }
+
+    const body = await request.json();
+    const { classId, subjectId, day, startTime, endTime, room } = body;
+
+    if (!classId || !subjectId || !day || !startTime || !endTime) {
+      return NextResponse.json({ message: 'All fields are required' }, { status: 400 });
+    }
+
+    const validDays = ['MON', 'TUE', 'WED', 'THU', 'FRI'];
+    if (!validDays.includes(day)) {
+      return NextResponse.json({ message: 'Invalid day. Must be MON, TUE, WED, THU, or FRI' }, { status: 400 });
+    }
+
+    const slot = await db.timetableSlot.create({
+      data: { classId, subjectId, day, startTime, endTime, room: room || null },
+      include: {
+        subject: { select: { id: true, name: true, code: true } },
+      },
+    });
+
+    return NextResponse.json(slot, { status: 201 });
+  } catch (error) {
+    console.error('Timetable POST error:', error);
+    return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
+  }
+}

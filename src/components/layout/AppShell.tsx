@@ -24,6 +24,8 @@ import FeeDashboard from '@/components/fees/FeeDashboard';
 import FeePaymentList from '@/components/fees/FeePaymentList';
 import FeeStructureList from '@/components/fees/FeeStructureList';
 import NoticeBoard from '@/components/notices/NoticeBoard';
+import HomeworkBoard from '@/components/homework/HomeworkBoard';
+import TimetableView from '@/components/timetable/TimetableView';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -63,6 +65,12 @@ function ViewRenderer() {
 
   // Notices
   if (currentView === 'notices') return <NoticeBoard />;
+
+  // Homework
+  if (currentView === 'homework') return <HomeworkBoard />;
+
+  // Timetable
+  if (currentView === 'timetable') return <TimetableView />;
 
   return (
     <div className="flex items-center justify-center p-8">

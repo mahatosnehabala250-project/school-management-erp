@@ -64,9 +64,11 @@ export async function GET(request: Request) {
         where: { teacherId: teacher.id },
         include: { class: true },
       });
-      stats.assignedClasses = assignments.map(a => ({ ...a.class, isClassTeacher: a.isClassTeacher }));
-
       const classIds = assignments.map(a => a.classId);
+      stats.assignedClasses = assignments.map(a => ({
+        id: a.class.id, name: a.class.name, section: a.class.section, grade: a.class.grade,
+      }));
+
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const todayClasses = await db.attendance.groupBy({
@@ -75,12 +77,29 @@ export async function GET(request: Request) {
       });
       stats.todayAttendanceDone = new Set(todayClasses.map(r => r.studentId)).size > 0;
 
-      // Recent exams
-      stats.recentExams = await db.exam.findMany({
+      // Attendance status per class
+      stats.todayAttendanceStatus = assignments.map(a => ({
+        classId: a.class.id,
+        className: `${a.class.name}-${a.class.section}`,
+        done: new Set(todayClasses.map(r => r.studentId)).size > 0,
+      }));
+
+      // Recent exams - flat
+      const recentExams = await db.exam.findMany({
         where: { classId: { in: classIds } },
         take: 5,
         orderBy: { date: 'desc' },
         include: { subject: true, class: true },
+      });
+      stats.upcomingExams = recentExams.map(e => ({
+        id: e.id, name: e.name, date: e.date.toISOString(),
+        subject: e.subject.name,
+        className: `${e.class.name}-${e.class.section}`,
+      }));
+
+      // Homework count
+      stats.homeworkCount = await db.homework.count({
+        where: { classId: { in: classIds }, isActive: true },
       });
 
     } else if (user.role === 'PARENT') {
@@ -126,28 +145,50 @@ export async function GET(request: Request) {
       });
       if (!student) return NextResponse.json({ message: 'Student profile not found' }, { status: 404 });
 
-      stats.student = student;
+      // Profile
+      stats.profile = {
+        className: `${student.class.name}-${student.class.section}`,
+        rollNumber: student.rollNumber,
+        admissionNo: student.admissionNo,
+      };
 
       const total = await db.attendance.count({ where: { studentId: student.id } });
       const present = await db.attendance.count({ where: { studentId: student.id, status: 'PRESENT' } });
       stats.attendancePercent = total > 0 ? Math.round((present / total) * 100) : 0;
 
-      // Latest exam results
+      // Latest exam results - flat
       const marks = await db.mark.findMany({
         where: { studentId: student.id },
         take: 10,
         orderBy: { createdAt: 'desc' },
         include: { exam: { include: { subject: true, class: true } } },
       });
-      stats.recentMarks = marks;
+      const pct = (m: number, mx: number) => Math.round((m / mx) * 100);
+      const grade = (m: number, mx: number) => {
+        const p = pct(m, mx);
+        if (p >= 90) return 'A+'; if (p >= 80) return 'A'; if (p >= 70) return 'B+';
+        if (p >= 60) return 'B'; if (p >= 50) return 'C'; return 'D';
+      };
+      stats.latestResults = marks.map(m => ({
+        examName: m.exam.name,
+        subject: m.exam.subject.name,
+        marksObtained: m.marksObtained,
+        maxMarks: m.exam.maxMarks,
+        grade: grade(m.marksObtained, m.exam.maxMarks),
+        date: m.exam.date.toISOString(),
+      }));
 
       // Recent notices
-      stats.recentNotices = await db.notice.findMany({
+      const notices = await db.notice.findMany({
         where: { targetAudience: { in: ['ALL', 'STUDENTS'] } },
         take: 5,
         orderBy: { createdAt: 'desc' },
         include: { author: { select: { name: true } } },
       });
+      stats.recentNotices = notices.map(n => ({
+        id: n.id, title: n.title, priority: n.priority, createdAt: n.createdAt.toISOString(),
+      }));
+      stats.upcomingEvents = [];
     }
 
     return NextResponse.json(stats);

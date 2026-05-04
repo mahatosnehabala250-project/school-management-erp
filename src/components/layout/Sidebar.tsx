@@ -9,6 +9,8 @@ import {
   IndianRupee,
   Bell,
   GraduationCap,
+  BookOpen,
+  CalendarDays,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -27,6 +29,8 @@ const navItems: NavItem[] = [
   { id: 'attendance', label: 'Attendance', icon: ClipboardCheck, roles: ['ADMIN', 'TEACHER', 'PARENT'] },
   { id: 'exams', label: 'Examinations', icon: FileText, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'] },
   { id: 'fees', label: 'Fee Management', icon: IndianRupee, roles: ['ADMIN', 'PARENT'] },
+  { id: 'homework', label: 'Homework', icon: BookOpen, roles: ['TEACHER', 'PARENT', 'STUDENT'] },
+  { id: 'timetable', label: 'Timetable', icon: CalendarDays, roles: ['TEACHER', 'PARENT', 'STUDENT'] },
   { id: 'notices', label: 'Notice Board', icon: Bell, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'] },
 ];
 

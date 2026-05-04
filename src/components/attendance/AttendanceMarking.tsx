@@ -72,8 +72,9 @@ export default function AttendanceMarking() {
     if (!selectedClass) return;
     setLoading(true);
     try {
-      const data = await apiFetch<StudentAttendanceItem[]>(`/api/attendance?classId=${selectedClass}&date=${date}`);
-      setStudents(data);
+      const data = await apiFetch<{ classId: string; className: string; date: string; students: Array<{ studentId: string; name: string; rollNumber: string; status: 'PRESENT' | 'ABSENT' | 'LATE' }> }>(`/api/attendance?classId=${selectedClass}&date=${date}`);
+      // Map API response (studentId) to component interface (id)
+      setStudents(data.students.map((s) => ({ id: s.studentId, name: s.name, rollNumber: s.rollNumber, status: s.status })));
     } catch {
       setStudents([
         { id: '1', name: 'Aarav Kumar', rollNumber: '01', status: 'PRESENT' },

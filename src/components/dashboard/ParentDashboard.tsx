@@ -17,6 +17,8 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
+  BookOpen,
+  CalendarDays,
 } from 'lucide-react';
 
 interface ParentDashboardData {
@@ -143,6 +145,26 @@ export default function ParentDashboard() {
                   onClick={() => navigate('fees')}
                 >
                   Fee Details
+                </Button>
+              </div>
+              <div className="flex gap-2 mt-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="flex-1 text-xs text-teal-600 border-teal-200 bg-teal-50/50"
+                  onClick={() => navigate('homework')}
+                >
+                  <BookOpen className="h-3.5 w-3.5 mr-1" />
+                  Homework
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="flex-1 text-xs text-teal-600 border-teal-200 bg-teal-50/50"
+                  onClick={() => navigate('timetable')}
+                >
+                  <CalendarDays className="h-3.5 w-3.5 mr-1" />
+                  Timetable
                 </Button>
               </div>
             </CardContent>

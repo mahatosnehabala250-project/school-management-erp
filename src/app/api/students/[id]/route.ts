@@ -11,6 +11,17 @@ function getUserFromRequest(request: Request) {
   } catch { return null; }
 }
 
+function getGrade(marksObtained: number, maxMarks: number): string {
+  const pct = maxMarks > 0 ? (marksObtained / maxMarks) * 100 : 0;
+  if (pct >= 90) return 'A+';
+  if (pct >= 80) return 'A';
+  if (pct >= 70) return 'B+';
+  if (pct >= 60) return 'B';
+  if (pct >= 50) return 'C';
+  if (pct >= 40) return 'D';
+  return 'F';
+}
+
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -54,13 +65,13 @@ export async function GET(
       }
     }
 
-    // Attendance summary
+    // Attendance summary — use "percent" not "percentage"
     const totalAttendance = await db.attendance.count({ where: { studentId: id } });
     const presentCount = await db.attendance.count({ where: { studentId: id, status: 'PRESENT' } });
     const absentCount = await db.attendance.count({ where: { studentId: id, status: 'ABSENT' } });
     const lateCount = await db.attendance.count({ where: { studentId: id, status: 'LATE' } });
 
-    // Recent marks
+    // Recent marks — flatten nested exam->subject into flat objects
     const marks = await db.mark.findMany({
       where: { studentId: id },
       include: { exam: { include: { subject: true } } },
@@ -68,25 +79,62 @@ export async function GET(
       take: 20,
     });
 
-    // Fee payments
+    const recentMarks = marks.map((m) => ({
+      examName: m.exam.name,
+      subject: m.exam.subject.name,
+      marksObtained: m.marksObtained,
+      maxMarks: m.exam.maxMarks,
+      grade: getGrade(m.marksObtained, m.exam.maxMarks),
+      date: m.exam.date.toISOString(),
+    }));
+
+    // Fee payments — aggregate into feeStatus
     const feePayments = await db.feePayment.findMany({
       where: { studentId: id },
-      include: { feeStructure: true },
       orderBy: { dueDate: 'desc' },
-      take: 10,
+      take: 50,
     });
 
+    const totalFees = feePayments.reduce((sum, f) => sum + f.amount, 0);
+    const paidFees = feePayments
+      .filter((f) => f.status === 'PAID')
+      .reduce((sum, f) => sum + f.amount, 0);
+    const unpaidFees = totalFees - paidFees;
+
+    const feeStatus = {
+      total: Math.round(totalFees * 100) / 100,
+      paid: Math.round(paidFees * 100) / 100,
+      unpaid: Math.round(unpaidFees * 100) / 100,
+      status: unpaidFees <= 0 ? 'PAID' as const : paidFees > 0 ? 'PARTIAL' as const : 'UNPAID' as const,
+    };
+
+    // Return flat StudentDetail object
     return NextResponse.json({
-      ...student,
+      id: student.id,
+      name: student.user.name,
+      email: student.user.email,
+      phone: student.user.phone || '',
+      admissionNo: student.admissionNo,
+      rollNumber: student.rollNumber,
+      dateOfBirth: student.dateOfBirth.toISOString(),
+      gender: student.gender,
+      bloodGroup: student.bloodGroup || '',
+      address: student.address || '',
+      className: `${student.class.name} - ${student.class.section}`,
+      classId: student.classId,
+      admissionDate: student.admissionDate.toISOString(),
+      parentName: student.parent?.user?.name || '',
+      parentPhone: student.parent?.user?.phone || '',
+      parentEmail: student.parent?.user?.email || '',
       attendance: {
         total: totalAttendance,
         present: presentCount,
         absent: absentCount,
         late: lateCount,
-        percentage: totalAttendance > 0 ? Math.round((presentCount / totalAttendance) * 100) : 0,
+        percent: totalAttendance > 0 ? Math.round((presentCount / totalAttendance) * 100) : 0,
       },
-      marks,
-      feePayments,
+      recentMarks,
+      feeStatus,
     });
   } catch (error) {
     console.error('Student detail error:', error);

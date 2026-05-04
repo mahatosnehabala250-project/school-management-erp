@@ -39,28 +39,50 @@ export async function GET(request: Request) {
       }
     }
 
-    const where: Record<string, unknown> = { student: { classId } };
-    if (dateStr) {
-      where.date = new Date(dateStr);
-    } else {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      where.date = today;
+    // Get class info
+    const classInfo = await db.class.findUnique({ where: { id: classId } });
+    if (!classInfo) {
+      return NextResponse.json({ message: 'Class not found' }, { status: 404 });
     }
 
-    const attendance = await db.attendance.findMany({
-      where,
-      include: {
-        student: {
-          include: {
-            user: { select: { name: true } },
-          },
-        },
-      },
-      orderBy: { student: { rollNumber: 'asc' } },
+    // Parse date
+    const targetDate = dateStr
+      ? new Date(dateStr)
+      : new Date();
+    targetDate.setHours(0, 0, 0, 0);
+
+    // Get all active students in the class
+    const studentsInClass = await db.studentProfile.findMany({
+      where: { classId, isActive: true },
+      include: { user: { select: { name: true } } },
+      orderBy: { rollNumber: 'asc' },
     });
 
-    return NextResponse.json(attendance);
+    // Get attendance records for this class+date
+    const attendanceRecords = await db.attendance.findMany({
+      where: {
+        studentId: { in: studentsInClass.map(s => s.id) },
+        date: targetDate,
+      },
+    });
+
+    // Build a map of studentId -> status
+    const statusMap = new Map(attendanceRecords.map(r => [r.studentId, r.status]));
+
+    // Merge students with their attendance status
+    const students = studentsInClass.map(s => ({
+      studentId: s.id,
+      name: s.user.name,
+      rollNumber: s.rollNumber,
+      status: (statusMap.get(s.id) || 'PRESENT') as 'PRESENT' | 'ABSENT' | 'LATE',
+    }));
+
+    return NextResponse.json({
+      classId,
+      className: `${classInfo.name} - ${classInfo.section}`,
+      date: targetDate.toISOString().split('T')[0],
+      students,
+    });
   } catch (error) {
     console.error('Attendance GET error:', error);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });

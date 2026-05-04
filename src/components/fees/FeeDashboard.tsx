@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import StatCard from '@/components/dashboard/StatCard';
 import { apiFetch } from '@/lib/api';
 import { useStore } from '@/store';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { motion } from 'framer-motion';
 import {
   IndianRupee,
   CheckCircle2,
@@ -16,9 +16,45 @@ import {
   Clock,
   Users,
   ArrowRight,
+  TrendingUp,
+  TrendingDown,
 } from 'lucide-react';
 import FeePaymentList from './FeePaymentList';
 import FeeStructureList from './FeeStructureList';
+
+function DonutChart({ value, size = 80, strokeWidth = 8, color = '#059669', bgColor = '#e5e7eb' }: {
+  value: number;
+  size?: number;
+  strokeWidth?: number;
+  color?: string;
+  bgColor?: string;
+}) {
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (value / 100) * circumference;
+
+  return (
+    <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={bgColor} strokeWidth={strokeWidth} />
+        <motion.circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          initial={{ strokeDashoffset: circumference }}
+          animate={{ strokeDashoffset: offset }}
+          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
+        />
+      </svg>
+      <span className="absolute text-sm font-bold text-gray-900 tabular-nums">{Math.round(value)}%</span>
+    </div>
+  );
+}
 
 export default function FeeDashboard() {
   const { navigate, user } = useStore();
@@ -49,72 +85,206 @@ export default function FeeDashboard() {
     fetchData();
   }, []);
 
+  const collectionRate = stats?.totalCollected && stats?.totalPending
+    ? Math.round((stats.totalCollected / (stats.totalCollected + stats.totalPending)) * 100)
+    : 0;
+
+  const paidPercent = stats
+    ? Math.round((stats.totalCollected / (stats.totalCollected + stats.totalPending)) * 100)
+    : 0;
+
+  const fadeIn = {
+    initial: { opacity: 0, y: 12 },
+    animate: { opacity: 1, y: 0 },
+  };
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-gray-900">Fee Management</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Track and manage school fees</p>
+      <motion.div {...fadeIn} transition={{ duration: 0.3 }}>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-xl font-bold text-gray-900">Fee Management</h1>
+            <p className="text-sm text-gray-500 mt-0.5">Track and manage school fees</p>
+          </div>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Stat Cards */}
+      {/* Stat Cards with colored left borders */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          title="Total Collected"
-          value={loading ? '...' : `₹${((stats?.totalCollected ?? 0) / 100000).toFixed(1)}L`}
-          subtitle="This year"
-          icon={CheckCircle2}
-          iconColor="text-emerald-600"
-          iconBg="bg-emerald-100"
-          loading={loading}
-        />
-        <StatCard
-          title="Total Pending"
-          value={loading ? '...' : `₹${((stats?.totalPending ?? 0) / 1000).toFixed(0)}K`}
-          subtitle="Outstanding"
-          icon={XCircle}
-          iconColor="text-red-600"
-          iconBg="bg-red-100"
-          loading={loading}
-        />
-        <StatCard
-          title="Unpaid Students"
-          value={loading ? '...' : stats?.unpaidStudents ?? 0}
-          subtitle={`of ${stats?.totalStudents ?? 0} total`}
-          icon={Users}
-          iconColor="text-amber-600"
-          iconBg="bg-amber-100"
-          loading={loading}
-        />
-        <StatCard
-          title="Collection Rate"
-          value={loading ? '...' : stats?.totalCollected && stats?.totalPending
-            ? `${Math.round((stats.totalCollected / (stats.totalCollected + stats.totalPending)) * 100)}%`
-            : '—'}
-          icon={IndianRupee}
-          iconColor="text-teal-600"
-          iconBg="bg-teal-100"
-          loading={loading}
-        />
+        <motion.div
+          {...fadeIn}
+          transition={{ duration: 0.4, delay: 0.05 }}
+          className="rounded-xl border border-gray-100 border-l-4 border-l-emerald-500 bg-gradient-to-r from-emerald-500/5 to-transparent shadow-sm p-4"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 shrink-0">
+              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-medium text-gray-500 uppercase tracking-wider">Total Collected</p>
+              {loading ? (
+                <Skeleton className="h-7 w-16 mt-0.5" />
+              ) : (
+                <p className="text-xl font-bold text-gray-900">₹{((stats?.totalCollected ?? 0) / 100000).toFixed(1)}L</p>
+              )}
+              <p className="text-[10px] text-gray-500">This year</p>
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          {...fadeIn}
+          transition={{ duration: 0.4, delay: 0.1 }}
+          className="rounded-xl border border-gray-100 border-l-4 border-l-red-400 bg-gradient-to-r from-red-500/5 to-transparent shadow-sm p-4"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-100 shrink-0">
+              <XCircle className="h-5 w-5 text-red-600" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-medium text-gray-500 uppercase tracking-wider">Total Pending</p>
+              {loading ? (
+                <Skeleton className="h-7 w-14 mt-0.5" />
+              ) : (
+                <p className="text-xl font-bold text-gray-900">₹{((stats?.totalPending ?? 0) / 1000).toFixed(0)}K</p>
+              )}
+              <p className="text-[10px] text-gray-500">Outstanding</p>
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          {...fadeIn}
+          transition={{ duration: 0.4, delay: 0.15 }}
+          className="rounded-xl border border-gray-100 border-l-4 border-l-amber-400 bg-gradient-to-r from-amber-500/5 to-transparent shadow-sm p-4"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 shrink-0">
+              <Users className="h-5 w-5 text-amber-600" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-medium text-gray-500 uppercase tracking-wider">Unpaid Students</p>
+              {loading ? (
+                <Skeleton className="h-7 w-10 mt-0.5" />
+              ) : (
+                <p className="text-xl font-bold text-gray-900">{stats?.unpaidStudents ?? 0}</p>
+              )}
+              <p className="text-[10px] text-gray-500">of {stats?.totalStudents ?? 0} total</p>
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          {...fadeIn}
+          transition={{ duration: 0.4, delay: 0.2 }}
+          className="rounded-xl border border-gray-100 border-l-4 border-l-teal-400 bg-gradient-to-r from-teal-500/5 to-transparent shadow-sm p-4"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100 shrink-0">
+              <IndianRupee className="h-5 w-5 text-teal-600" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-medium text-gray-500 uppercase tracking-wider">Collection Rate</p>
+              {loading ? (
+                <Skeleton className="h-7 w-10 mt-0.5" />
+              ) : (
+                <p className="text-xl font-bold text-gray-900">{collectionRate || '—'}</p>
+              )}
+            </div>
+          </div>
+        </motion.div>
       </div>
 
-      <Tabs defaultValue="payments">
-        <TabsList className="w-full grid grid-cols-2 lg:w-auto">
-          <TabsTrigger value="payments">Payments</TabsTrigger>
-          {user?.role === 'ADMIN' && (
-            <TabsTrigger value="structures">Fee Structures</TabsTrigger>
-          )}
-        </TabsList>
+      {/* Collection Overview with Donut Chart */}
+      {!loading && stats && (
+        <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.3 }}>
+          <Card className="border-0 shadow-sm rounded-xl">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base font-semibold text-gray-900 flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 text-emerald-600" />
+                Collection Overview
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-col sm:flex-row items-center gap-6">
+                <DonutChart value={paidPercent} size={100} strokeWidth={10} color="#059669" />
+                <div className="flex-1 space-y-3 w-full">
+                  {/* Collection trend bar */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="flex items-center gap-1.5 text-gray-600">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                        Collected
+                      </span>
+                      <span className="font-semibold text-gray-900">₹{stats.totalCollected.toLocaleString()}</span>
+                    </div>
+                    <div className="h-2.5 w-full rounded-full bg-gray-100 overflow-hidden">
+                      <motion.div
+                        className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400"
+                        initial={{ width: 0 }}
+                        animate={{ width: `${paidPercent}%` }}
+                        transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.4 }}
+                      />
+                    </div>
+                  </div>
 
-        <TabsContent value="payments">
-          <FeePaymentList />
-        </TabsContent>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="flex items-center gap-1.5 text-gray-600">
+                        <XCircle className="h-3.5 w-3.5 text-red-500" />
+                        Pending
+                      </span>
+                      <span className="font-semibold text-gray-900">₹{stats.totalPending.toLocaleString()}</span>
+                    </div>
+                    <div className="h-2.5 w-full rounded-full bg-gray-100 overflow-hidden">
+                      <motion.div
+                        className="h-full rounded-full bg-gradient-to-r from-red-400 to-red-500"
+                        initial={{ width: 0 }}
+                        animate={{ width: `${100 - paidPercent}%` }}
+                        transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
+                      />
+                    </div>
+                  </div>
 
-        <TabsContent value="structures">
-          <FeeStructureList />
-        </TabsContent>
-      </Tabs>
+                  {/* Collection trend indicator */}
+                  <div className="flex items-center gap-2 pt-1">
+                    <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md text-xs font-semibold">
+                      <TrendingUp className="h-3 w-3 mr-1" />
+                      {paidPercent}% collected
+                    </Badge>
+                    {paidPercent >= 80 ? (
+                      <span className="text-xs text-emerald-600 font-medium">Good standing</span>
+                    ) : paidPercent >= 60 ? (
+                      <span className="text-xs text-amber-600 font-medium">Needs attention</span>
+                    ) : (
+                      <span className="text-xs text-red-600 font-medium">Follow-up required</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      )}
+
+      <motion.div {...fadeIn} transition={{ duration: 0.4, delay: 0.35 }}>
+        <Tabs defaultValue="payments">
+          <TabsList className="w-full grid grid-cols-2 lg:w-auto rounded-xl bg-gray-100/80 p-1 h-11">
+            <TabsTrigger value="payments" className="rounded-lg text-xs font-semibold data-[state=active]:bg-white data-[state=active]:shadow-sm">Payments</TabsTrigger>
+            {user?.role === 'ADMIN' && (
+              <TabsTrigger value="structures" className="rounded-lg text-xs font-semibold data-[state=active]:bg-white data-[state=active]:shadow-sm">Fee Structures</TabsTrigger>
+            )}
+          </TabsList>
+
+          <TabsContent value="payments">
+            <FeePaymentList />
+          </TabsContent>
+
+          <TabsContent value="structures">
+            <FeeStructureList />
+          </TabsContent>
+        </Tabs>
+      </motion.div>
     </div>
   );
 }

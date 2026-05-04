@@ -31,6 +31,7 @@ interface ExamItem {
   date: string;
   subject: string;
   className: string;
+  classId: string;
   maxMarks: number;
   totalStudents: number;
   status: 'UPCOMING' | 'COMPLETED' | 'IN_PROGRESS';
@@ -55,11 +56,11 @@ export default function ExamList() {
         setClasses(classesData);
       } catch {
         setExams([
-          { id: '1', name: 'Mid-Term Examination', type: 'MIDTERM', date: '2025-06-15', subject: 'Mathematics', className: 'Class 10-A', maxMarks: 100, totalStudents: 35, status: 'UPCOMING' },
-          { id: '2', name: 'Unit Test 3', type: 'UNIT_TEST', date: '2025-06-10', subject: 'Science', className: 'Class 10-A', maxMarks: 50, totalStudents: 35, status: 'UPCOMING' },
-          { id: '3', name: 'Mid-Term Examination', type: 'MIDTERM', date: '2025-05-20', subject: 'English', className: 'Class 10-A', maxMarks: 100, totalStudents: 35, status: 'COMPLETED' },
-          { id: '4', name: 'Unit Test 2', type: 'UNIT_TEST', date: '2025-04-15', subject: 'Hindi', className: 'Class 9-B', maxMarks: 50, totalStudents: 30, status: 'COMPLETED' },
-          { id: '5', name: 'Annual Examination', type: 'FINAL', date: '2025-03-10', subject: 'Mathematics', className: 'Class 10-A', maxMarks: 100, totalStudents: 35, status: 'COMPLETED' },
+          { id: '1', name: 'Mid-Term Examination', type: 'MIDTERM', date: '2025-06-15', subject: 'Mathematics', className: 'Class 10 - A', classId: 'c1', maxMarks: 100, totalStudents: 35, status: 'UPCOMING' },
+          { id: '2', name: 'Unit Test 3', type: 'UNIT_TEST', date: '2025-06-10', subject: 'Science', className: 'Class 10 - A', classId: 'c1', maxMarks: 50, totalStudents: 35, status: 'UPCOMING' },
+          { id: '3', name: 'Mid-Term Examination', type: 'MIDTERM', date: '2025-05-20', subject: 'English', className: 'Class 10 - A', classId: 'c1', maxMarks: 100, totalStudents: 35, status: 'COMPLETED' },
+          { id: '4', name: 'Unit Test 2', type: 'UNIT_TEST', date: '2025-04-15', subject: 'Hindi', className: 'Class 9 - B', classId: 'c2', maxMarks: 50, totalStudents: 30, status: 'COMPLETED' },
+          { id: '5', name: 'Annual Examination', type: 'FINAL', date: '2025-03-10', subject: 'Mathematics', className: 'Class 10 - A', classId: 'c1', maxMarks: 100, totalStudents: 35, status: 'COMPLETED' },
         ]);
         setClasses([
           { id: 'c1', name: 'Class 10', section: 'A' },
@@ -73,8 +74,9 @@ export default function ExamList() {
     fetchData();
   }, []);
 
+  // Filter by classId instead of className string
   const filteredExams = exams.filter((e) => {
-    const matchClass = classFilter === 'all' || e.className.toLowerCase().includes(classFilter);
+    const matchClass = classFilter === 'all' || e.classId === classFilter;
     const matchType = typeFilter === 'all' || e.type === typeFilter;
     return matchClass && matchType;
   });
@@ -130,8 +132,8 @@ export default function ExamList() {
           <SelectContent>
             <SelectItem value="all">All Classes</SelectItem>
             {classes.map((c) => (
-              <SelectItem key={c.id} value={`${c.name}-${c.section}`}>
-                {c.name}-{c.section}
+              <SelectItem key={c.id} value={c.id}>
+                {c.name} - {c.section}
               </SelectItem>
             ))}
           </SelectContent>
@@ -172,7 +174,7 @@ export default function ExamList() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-sm font-semibold text-gray-900">{exam.name}</p>
                       <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${statusColors[exam.status] || ''}`}>
-                        {exam.status.replace('_', ' ')}
+                        {(exam.status || 'COMPLETED').replace(/_/g, ' ')}
                       </Badge>
                     </div>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-gray-500">

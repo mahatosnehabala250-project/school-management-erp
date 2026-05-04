@@ -79,7 +79,13 @@ export const useStore = create<StoreState>((set) => ({
 
   // Navigation actions
   navigate: (view) => {
-    set({ currentView: view, selectedStudentId: null });
+    // Only clear student/exam selection when navigating to non-detail pages
+    const detailPages = ['student-profile', 'exam-marks', 'report-card'];
+    if (!detailPages.includes(view)) {
+      set({ currentView: view, selectedStudentId: null, selectedExamId: null });
+    } else {
+      set({ currentView: view });
+    }
   },
 
   // Selection actions

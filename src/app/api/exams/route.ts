@@ -11,6 +11,18 @@ function getUserFromRequest(request: Request) {
   } catch { return null; }
 }
 
+function deriveStatus(examDate: Date): 'UPCOMING' | 'COMPLETED' | 'IN_PROGRESS' {
+  const now = new Date();
+  const exam = new Date(examDate);
+
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+
+  if (exam >= todayStart && exam <= todayEnd) return 'IN_PROGRESS';
+  if (exam < todayStart) return 'COMPLETED';
+  return 'UPCOMING';
+}
+
 export async function GET(request: Request) {
   try {
     const auth = getUserFromRequest(request);
@@ -63,7 +75,21 @@ export async function GET(request: Request) {
       orderBy: { date: 'desc' },
     });
 
-    return NextResponse.json(exams);
+    // Transform to flat ExamItem objects
+    const flatExams = exams.map((exam) => ({
+      id: exam.id,
+      name: exam.name,
+      type: exam.type,
+      date: exam.date.toISOString(),
+      subject: exam.subject.name,
+      className: `${exam.class.name} - ${exam.class.section}`,
+      classId: exam.classId,
+      maxMarks: exam.maxMarks,
+      totalStudents: exam._count.marks,
+      status: deriveStatus(exam.date),
+    }));
+
+    return NextResponse.json(flatExams);
   } catch (error) {
     console.error('Exams list error:', error);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
@@ -92,7 +118,19 @@ export async function POST(request: Request) {
       include: { subject: true, class: true },
     });
 
-    return NextResponse.json(exam, { status: 201 });
+    // Return flat response matching ExamItem
+    return NextResponse.json({
+      id: exam.id,
+      name: exam.name,
+      type: exam.type,
+      date: exam.date.toISOString(),
+      subject: exam.subject.name,
+      className: `${exam.class.name} - ${exam.class.section}`,
+      classId: exam.classId,
+      maxMarks: exam.maxMarks,
+      totalStudents: 0,
+      status: deriveStatus(exam.date),
+    }, { status: 201 });
   } catch (error) {
     console.error('Create exam error:', error);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });

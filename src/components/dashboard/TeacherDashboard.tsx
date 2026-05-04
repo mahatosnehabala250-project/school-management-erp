@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   Clock,
   ArrowRight,
+  BookOpen,
 } from 'lucide-react';
 
 interface TeacherDashboardData {
@@ -27,6 +28,7 @@ export default function TeacherDashboard() {
   const { navigate, user } = useStore();
   const [data, setData] = useState<TeacherDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [homeworkCount, setHomeworkCount] = useState<number>(0);
 
   useEffect(() => {
     async function fetchData() {
@@ -55,6 +57,11 @@ export default function TeacherDashboard() {
       }
     }
     fetchData();
+
+    // Fetch homework count for teacher's classes
+    apiFetch<any[]>('/api/homework').then((hw) => {
+      setHomeworkCount(hw.length);
+    }).catch(() => {});
   }, []);
 
   const doneCount = data?.todayAttendanceStatus.filter((s) => s.done).length ?? 0;
@@ -68,7 +75,7 @@ export default function TeacherDashboard() {
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="My Classes"
           value={loading ? '...' : data?.assignedClasses.length ?? 0}
@@ -93,6 +100,14 @@ export default function TeacherDashboard() {
           iconColor="text-amber-600"
           iconBg="bg-amber-100"
           loading={loading}
+        />
+        <StatCard
+          title="My Homework"
+          value={homeworkCount}
+          icon={BookOpen}
+          iconColor="text-rose-600"
+          iconBg="bg-rose-100"
+          loading={false}
         />
       </div>
 
