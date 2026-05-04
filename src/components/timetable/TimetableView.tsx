@@ -185,7 +185,12 @@ export default function TimetableView() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-3">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="flex items-center justify-between flex-wrap gap-3"
+      >
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100 dark:bg-teal-900/30">
             <CalendarDays className="h-5 w-5 text-teal-600 dark:text-teal-400" />
@@ -209,7 +214,7 @@ export default function TimetableView() {
             </SelectContent>
           </Select>
         )}
-      </div>
+      </motion.div>
 
       {/* Today's Schedule Summary */}
       {todayDay && totalPeriodsToday > 0 && (
@@ -254,9 +259,15 @@ export default function TimetableView() {
       ) : slots.length === 0 ? (
         <Card className="border-0 shadow-sm rounded-xl">
           <CardContent className="py-12 text-center">
-            <CalendarDays className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+            <motion.div
+              animate={{ scale: [1, 1.05, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="w-fit mx-auto"
+            >
+              <CalendarDays className="h-12 w-12 mx-auto mb-3 text-gray-300 dark:text-gray-600" />
+            </motion.div>
             <p className="text-gray-500 dark:text-gray-400 font-medium">No timetable configured</p>
-            <p className="text-sm text-gray-400 mt-1">Timetable will appear here once set up</p>
+            <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">Timetable will appear here once set up</p>
           </CardContent>
         </Card>
       ) : (

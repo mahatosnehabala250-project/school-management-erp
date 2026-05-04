@@ -69,14 +69,14 @@ export default function AttendanceSummary() {
         variant="ghost"
         size="sm"
         onClick={() => navigate('attendance')}
-        className="text-gray-500 hover:text-gray-900"
+        className="text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
       >
         <ArrowLeft className="h-4 w-4 mr-1" /> Back to Attendance
       </Button>
 
       <div>
-        <h1 className="text-xl font-bold text-gray-900">Attendance Summary</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Class-wise attendance overview</p>
+        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Attendance Summary</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Class-wise attendance overview</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
@@ -108,7 +108,7 @@ export default function AttendanceSummary() {
 
       <Card className="border-0 shadow-sm">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold text-gray-900">Class-wise Summary</CardTitle>
+          <CardTitle className="text-base font-semibold text-gray-900 dark:text-gray-100">Class-wise Summary</CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -118,28 +118,28 @@ export default function AttendanceSummary() {
           ) : (
             <div className="space-y-3">
               {summaries.map((s) => (
-                <div key={s.classId} className="rounded-lg border p-4 hover:bg-gray-50 transition-colors">
+                <div key={s.classId} className="rounded-lg border border-gray-100 dark:border-gray-800 p-4 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100">
-                        <Users className="h-4 w-4 text-gray-500" />
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-800">
+                        <Users className="h-4 w-4 text-gray-500 dark:text-gray-400" />
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-gray-900">{s.className}</p>
-                        <p className="text-xs text-gray-500">{s.totalStudents} students</p>
+                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{s.className}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{s.totalStudents} students</p>
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className={`text-lg font-bold ${s.avgAttendance >= 90 ? 'text-emerald-600' : s.avgAttendance >= 75 ? 'text-amber-600' : 'text-red-600'}`}>
+                      <p className={`text-lg font-bold ${s.avgAttendance >= 90 ? 'text-emerald-600 dark:text-emerald-400' : s.avgAttendance >= 75 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'}`}>
                         {s.avgAttendance}%
                       </p>
                       <div className="flex items-center gap-1 justify-end">
-                        {s.trend === 'up' && <TrendingUp className="h-3 w-3 text-emerald-600" />}
-                        {s.trend === 'down' && <TrendingDown className="h-3 w-3 text-red-600" />}
-                        {s.trend === 'neutral' && <Minus className="h-3 w-3 text-gray-400" />}
+                        {s.trend === 'up' && <TrendingUp className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />}
+                        {s.trend === 'down' && <TrendingDown className="h-3 w-3 text-red-600 dark:text-red-400" />}
+                        {s.trend === 'neutral' && <Minus className="h-3 w-3 text-gray-400 dark:text-gray-500" />}
                         <span className={`text-[10px] font-medium ${
-                          s.trend === 'up' ? 'text-emerald-600' :
-                          s.trend === 'down' ? 'text-red-600' : 'text-gray-400'
+                          s.trend === 'up' ? 'text-emerald-600 dark:text-emerald-400' :
+                          s.trend === 'down' ? 'text-red-600 dark:text-red-400' : 'text-gray-400 dark:text-gray-500'
                         }`}>{s.trendValue}</span>
                       </div>
                     </div>

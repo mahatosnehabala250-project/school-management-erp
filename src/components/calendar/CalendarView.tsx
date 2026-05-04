@@ -265,11 +265,11 @@ export default function CalendarView() {
       {/* Page header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
             <CalendarIcon className="h-7 w-7 text-emerald-600" />
             Academic Calendar
           </h1>
-          <p className="text-sm text-gray-500 mt-1">School events, holidays, exams & more</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">School events, holidays, exams & more</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={goToToday}>
@@ -295,34 +295,34 @@ export default function CalendarView() {
         >
           <Card className="border-0 shadow-sm rounded-xl overflow-hidden p-0">
             {/* Month Navigation */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-800">
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={prevMonth}
-                className="h-9 w-9 rounded-lg hover:bg-gray-100"
+                className="h-9 w-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
               >
                 <ChevronLeft className="h-5 w-5" />
               </Button>
-              <h2 className="text-lg font-bold text-gray-900">
+              <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
                 {MONTH_NAMES[currentMonth]} {currentYear}
               </h2>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={nextMonth}
-                className="h-9 w-9 rounded-lg hover:bg-gray-100"
+                className="h-9 w-9 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
               >
                 <ChevronRight className="h-5 w-5" />
               </Button>
             </div>
 
             {/* Day headers */}
-            <div className="grid grid-cols-7 border-b border-gray-100">
+            <div className="grid grid-cols-7 border-b border-gray-100 dark:border-gray-800">
               {DAYS_OF_WEEK.map((day) => (
                 <div
                   key={day}
-                  className="py-2.5 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider"
+                  className="py-2.5 text-center text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider"
                 >
                   {day}
                 </div>
@@ -353,17 +353,17 @@ export default function CalendarView() {
                       className={`
                         relative h-20 md:h-24 border-b border-r border-gray-50 p-1.5 text-left
                         transition-colors duration-150 cursor-pointer group
-                        ${!dayInfo.isCurrentMonth ? 'bg-gray-50/50' : 'hover:bg-gray-50'}
-                        ${isSelected ? 'bg-emerald-50 ring-2 ring-inset ring-emerald-400' : ''}
+                        ${!dayInfo.isCurrentMonth ? 'bg-gray-50/50 dark:bg-gray-800/50' : 'hover:bg-gray-50 dark:hover:bg-gray-800'}
+                        ${isSelected ? 'bg-emerald-50 dark:bg-emerald-900/30 ring-2 ring-inset ring-emerald-400 dark:ring-emerald-600' : ''}
                       `}
                     >
                       <span
                         className={`
                           inline-flex items-center justify-center h-7 w-7 rounded-full text-sm font-medium
                           transition-colors
-                          ${!dayInfo.isCurrentMonth ? 'text-gray-300' : 'text-gray-700'}
+                          ${!dayInfo.isCurrentMonth ? 'text-gray-300 dark:text-gray-600' : 'text-gray-700 dark:text-gray-300'}
                           ${isToday && dayInfo.isCurrentMonth ? 'bg-emerald-600 text-white font-bold' : ''}
-                          ${isSelected && !isToday && dayInfo.isCurrentMonth ? 'text-emerald-700 font-semibold' : ''}
+                          ${isSelected && !isToday && dayInfo.isCurrentMonth ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : ''}
                         `}
                       >
                         {date.getDate()}
@@ -380,7 +380,7 @@ export default function CalendarView() {
                             />
                           ))}
                           {dayEvents.length > 3 && (
-                            <span className="text-[9px] text-gray-400 font-medium ml-0.5">
+                            <span className="text-[9px] text-gray-400 dark:text-gray-500 font-medium ml-0.5">
                               +{dayEvents.length - 3}
                             </span>
                           )}
@@ -412,13 +412,13 @@ export default function CalendarView() {
         >
           <Card className="border-0 shadow-sm rounded-xl p-0 overflow-hidden">
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <h3 className="font-semibold text-gray-900 text-sm">{panelTitle}</h3>
+              <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">{panelTitle}</h3>
               {selectedDate && (
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setSelectedDate(null)}
-                  className="text-xs text-gray-500 hover:text-gray-700 h-7 px-2"
+                  className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 h-7 px-2"
                 >
                   Show upcoming
                 </Button>
@@ -428,8 +428,8 @@ export default function CalendarView() {
             <div className="max-h-[480px] overflow-y-auto">
               {displayEvents.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-                  <CalendarIcon className="h-10 w-10 text-gray-200 mb-3" />
-                  <p className="text-sm text-gray-400">
+                  <CalendarIcon className="h-10 w-10 text-gray-200 dark:text-gray-700 mb-3" />
+                  <p className="text-sm text-gray-400 dark:text-gray-500">
                     {selectedDate
                       ? 'No events on this day'
                       : 'No upcoming events'}
@@ -492,7 +492,7 @@ export default function CalendarView() {
                           </div>
 
                           <div className="flex items-center gap-3 mt-2">
-                            <div className="flex items-center gap-1 text-[11px] text-gray-400">
+                            <div className="flex items-center gap-1 text-[11px] text-gray-400 dark:text-gray-500">
                               <Clock className="h-3 w-3" />
                               {isMultiDay
                                 ? `${formatDate(event.startDate)} – ${formatDate(event.endDate!)}`
@@ -514,7 +514,7 @@ export default function CalendarView() {
 
             {/* Legend */}
             <div className="border-t border-gray-100 px-5 py-3">
-              <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold mb-2">
+              <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wider font-semibold mb-2">
                 Event Types
               </p>
               <div className="flex flex-wrap gap-2">

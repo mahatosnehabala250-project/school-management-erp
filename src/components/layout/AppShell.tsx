@@ -33,6 +33,7 @@ import TeacherList from '@/components/teachers/TeacherList';
 import SettingsPage from '@/components/settings/SettingsPage';
 import TransportPage from '@/components/transport/TransportPage';
 import LibraryPage from '@/components/library/LibraryPage';
+import AnalyticsDashboard from '@/components/analytics/AnalyticsDashboard';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -99,6 +100,9 @@ function ViewRenderer() {
 
   // Library
   if (currentView === 'library') return <LibraryPage />;
+
+  // Analytics
+  if (currentView === 'analytics') return <AnalyticsDashboard />
 
   return (
     <div className="flex items-center justify-center p-8">

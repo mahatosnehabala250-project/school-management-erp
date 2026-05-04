@@ -13,7 +13,6 @@ import {
   ChevronRight,
   Search,
   X,
-  Loader2,
   AlertCircle,
   Route,
   CircleDot,
@@ -25,6 +24,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Dialog,
   DialogContent,
@@ -182,11 +182,15 @@ export default function TransportPage() {
           </div>
         </motion.div>
 
-        {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="h-8 w-8 animate-spin text-emerald-500" />
+      {/* Loading Skeletons */}
+      {loading ? (
+        <div className="flex items-center justify-center py-20">
+          <div className="w-12 h-12 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-3">
+            <Bus className="h-6 w-6 text-gray-300 dark:text-gray-600" />
           </div>
-        ) : myAssignment.length === 0 ? (
+          <p className="text-sm text-gray-500 dark:text-gray-400">No Transport Assigned</p>
+        </div>
+      ) : myAssignment.length === 0 ? (
           <motion.div {...fadeInUp} initial="initial" animate="animate" className="text-center py-20">
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 mb-4">
               <Bus className="h-10 w-10 text-gray-300 dark:text-gray-600" />
@@ -434,17 +438,19 @@ export default function TransportPage() {
             />
             {searchTerm && (
               <button onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2">
-                <X className="h-4 w-4 text-gray-400 hover:text-gray-600" />
+                <X className="h-4 w-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" />
               </button>
             )}
           </div>
         </motion.div>
       )}
 
-      {/* Loading */}
+      {/* Loading Skeletons */}
       {loading ? (
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-emerald-500" />
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-56 w-full rounded-xl" />
+          ))}
         </div>
       ) : filteredRoutes.length === 0 ? (
         <motion.div {...fadeInUp} initial="initial" animate="animate" className="text-center py-20">
@@ -550,7 +556,7 @@ export default function TransportPage() {
                           >
                             <div className="border-t border-gray-100 dark:border-gray-800 pt-3 space-y-2 max-h-48 overflow-y-auto">
                               {route.students.length === 0 ? (
-                                <p className="text-sm text-gray-400 text-center py-2">No students assigned</p>
+                                <p className="text-sm text-gray-400 dark:text-gray-500 text-center py-2">No students assigned</p>
                               ) : (
                                 route.students.map((student: any, sIdx: number) => (
                                   <motion.div
@@ -566,7 +572,7 @@ export default function TransportPage() {
                                       </div>
                                       <div className="min-w-0">
                                         <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{student.name}</p>
-                                        <p className="text-xs text-gray-400 truncate">{student.className} • {student.pickupPoint}</p>
+                                        <p className="text-xs text-gray-400 dark:text-gray-500 truncate">{student.className} • {student.pickupPoint}</p>
                                       </div>
                                     </div>
                                   </motion.div>

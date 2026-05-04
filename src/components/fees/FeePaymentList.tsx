@@ -24,6 +24,7 @@ import {
   Clock,
   Calendar,
   Receipt,
+  Printer,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
@@ -111,6 +112,98 @@ export default function FeePaymentList() {
   const handleMarkPaid = () => {
     setMarkPaidId(null);
     toast.success('Payment marked as paid');
+  };
+
+  const handlePrintReceipt = (p: FeePaymentItem) => {
+    const paidDate = p.paidDate ? formatDate(p.paidDate) : formatDate(new Date().toISOString());
+    const receiptNo = p.receiptNo || `RCP-${Date.now().toString(36).toUpperCase()}`;
+    const paymentMethod = p.paymentMethod || 'N/A';
+    const todayDate = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fee Receipt - ${receiptNo}</title>
+  <style>
+    @page { size: A4; margin: 15mm; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1f2937; background: white; line-height: 1.5; }
+    .receipt { max-width: 210mm; margin: 0 auto; }
+    .receipt-header { text-align: center; padding: 20px; background: linear-gradient(135deg, #059669, #0d9488); color: white; border-radius: 12px; margin-bottom: 24px; }
+    .receipt-header .school-name { font-size: 22px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+    .receipt-header .receipt-label { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+    .receipt-header .receipt-no { font-size: 11px; opacity: 0.8; margin-top: 8px; font-family: monospace; }
+    .receipt-info { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; background: #f0fdf4; border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; border: 1px solid #bbf7d0; }
+    .receipt-info .item { font-size: 13px; }
+    .receipt-info .label { color: #6b7280; font-weight: 500; }
+    .receipt-info .value { color: #111827; font-weight: 600; }
+    .amount-section { text-align: center; padding: 20px; background: #f0fdf4; border: 2px dashed #059669; border-radius: 12px; margin-bottom: 24px; }
+    .amount-section .amount-label { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 1px; }
+    .amount-section .amount-value { font-size: 36px; font-weight: 800; color: #059669; margin-top: 4px; }
+    .amount-section .amount-words { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+    .details-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+    .details-table th { background: #059669; color: white; padding: 10px 16px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; }
+    .details-table th:first-child { border-radius: 8px 0 0 0; }
+    .details-table th:last-child { border-radius: 0 8px 0 0; }
+    .details-table td { padding: 10px 16px; font-size: 13px; border-bottom: 1px solid #e5e7eb; }
+    .signature-section { display: flex; justify-content: space-between; padding-top: 40px; margin-top: 40px; }
+    .signature-block { text-align: center; width: 180px; }
+    .signature-line { border-top: 1px solid #374151; margin-bottom: 6px; margin-top: 50px; }
+    .signature-label { font-size: 11px; color: #374151; font-weight: 600; }
+    .footer { text-align: center; margin-top: 32px; padding-top: 16px; border-top: 1px solid #e5e7eb; }
+    .footer p { font-size: 10px; color: #9ca3af; }
+    .print-btn { text-align: center; margin-bottom: 20px; }
+    .print-btn button { background: linear-gradient(135deg, #059669, #0d9488); color: white; border: none; padding: 10px 28px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3); }
+    @media print { .print-btn { display: none !important; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .receipt { max-width: none; } }
+  </style>
+</head>
+<body>
+  <div class="receipt">
+    <div class="print-btn"><button onclick="window.print()">Print Receipt</button></div>
+    <div class="receipt-header">
+      <div class="school-name">Vidya Mandir School</div>
+      <div class="receipt-label">FEE PAYMENT RECEIPT</div>
+      <div class="receipt-no">Receipt No: ${receiptNo}</div>
+    </div>
+    <div class="receipt-info">
+      <div class="item"><span class="label">Student Name: </span><span class="value">${p.studentName}</span></div>
+      <div class="item"><span class="label">Class: </span><span class="value">${p.className}</span></div>
+      <div class="item"><span class="label">Admission No: </span><span class="value">${p.admissionNo}</span></div>
+      <div class="item"><span class="label">Fee Structure: </span><span class="value">${p.feeName}</span></div>
+    </div>
+    <div class="amount-section">
+      <div class="amount-label">Amount Paid</div>
+      <div class="amount-value">${formatAmount(p.amount)}</div>
+    </div>
+    <table class="details-table">
+      <thead><tr><th>Field</th><th>Details</th></tr></thead>
+      <tbody>
+        <tr><td>Payment Method</td><td>${paymentMethod}</td></tr>
+        <tr><td>Paid Date</td><td>${paidDate}</td></tr>
+        <tr><td>Receipt Number</td><td style="font-family: monospace;">${receiptNo}</td></tr>
+        <tr><td>Print Date</td><td>${todayDate}</td></tr>
+      </tbody>
+    </table>
+    <div class="signature-section">
+      <div class="signature-block"><div class="signature-line"></div><div class="signature-label">Parent/Guardian</div></div>
+      <div class="signature-block"><div class="signature-line"></div><div class="signature-label">Class Teacher</div></div>
+      <div class="signature-block"><div class="signature-line"></div><div class="signature-label">Principal</div></div>
+    </div>
+    <div class="footer">
+      <p>This is a computer generated receipt and does not require a physical signature.</p>
+      <p>Vidya Mandir School — Excellence in Education</p>
+    </div>
+  </div>
+</body>
+</html>`;
+
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(html);
+      printWindow.document.close();
+    }
   };
 
   return (
@@ -204,7 +297,17 @@ export default function FeePaymentList() {
                               </span>
                             )}
                           </div>
-                          {p.status !== 'PAID' && (
+                          {p.status === 'PAID' ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="text-[10px] h-6 px-2 text-emerald-600 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
+                              onClick={(e) => { e.stopPropagation(); handlePrintReceipt(p); }}
+                            >
+                              <Printer className="h-3 w-3 mr-1" />
+                              Receipt
+                            </Button>
+                          ) : (
                             <Button
                               size="sm"
                               variant="outline"

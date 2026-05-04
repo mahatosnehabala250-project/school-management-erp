@@ -162,7 +162,12 @@ export default function HomeworkBoard() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="flex items-center justify-between"
+      >
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/30">
             <FileText className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
@@ -183,7 +188,7 @@ export default function HomeworkBoard() {
             New Homework
           </Button>
         )}
-      </div>
+      </motion.div>
 
       {/* Homework List */}
       {loading ? (
@@ -195,7 +200,13 @@ export default function HomeworkBoard() {
       ) : homework.length === 0 ? (
         <Card className="border-0 shadow-sm rounded-xl">
           <CardContent className="py-12 text-center">
-            <BookOpen className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+            <motion.div
+              animate={{ scale: [1, 1.05, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="w-fit mx-auto"
+            >
+              <BookOpen className="h-12 w-12 mx-auto mb-3 text-gray-300 dark:text-gray-600" />
+            </motion.div>
             <p className="text-gray-500 dark:text-gray-400 font-medium">No homework assigned</p>
             <p className="text-sm text-gray-400 mt-1">Check back later for new assignments</p>
           </CardContent>

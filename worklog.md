@@ -776,3 +776,146 @@ Stage Summary:
 - 6 components polished with framer-motion animations, color badges, dark mode
 - 0 ESLint errors, dev server compiling cleanly
 - Total system: 23 DB models, 35 API endpoints, 47+ React components, 14 sidebar nav items
+
+---
+Task ID: 7 (MobileNav Live Notifications)
+Agent: Fullstack Development Agent
+Task: Improve MobileNav with real notification badge counts from API
+
+Work Log:
+
+## A. New API Route: GET /api/badge-counts
+
+### Created `src/app/api/badge-counts/route.ts`
+- Auth-protected using same `getUserFromRequest` pattern (base64 token decode)
+- Uses `new PrismaClient()` with `db.$disconnect()` pattern (avoids singleton cache issues)
+- Returns 6 role-filtered badge counts:
+  1. **homework**: Upcoming homework with dueDate >= now (TEACHER: assigned classes, STUDENT: own class, PARENT: children's classes, ADMIN: all)
+  2. **notices**: Published notices from last 7 days (role-filtered by targetAudience: ALL, TEACHERS, PARENTS, STUDENTS)
+  3. **leaves**: PENDING leave requests (ADMIN/TEACHER: all pending, STUDENT: own, PARENT: children's)
+  4. **fees**: UNPAID fee payments past due date (ADMIN: all, PARENT: children's, STUDENT: own)
+  5. **events**: Calendar events in next 30 days (all roles)
+  6. **attendance**: TEACHER: classes without today's attendance marked, ADMIN: all classes unmarked, PARENT: children absent today
+- Example response: `{ homework: 5, notices: 3, leaves: 2, fees: 1, events: 4, attendance: 0 }`
+
+## B. Updated MobileNav.tsx
+
+### Changes:
+- Replaced hardcoded `badge: () => N` functions with `badgeKey` string property on NavItem interface
+- Added `useEffect`, `useCallback`, `useRef` imports
+- Added `apiFetch` import from `@/lib/api`
+- Added `apiBadgeCounts` state (Record<string, number>) and `fetchIntervalRef` for interval tracking
+- Created `fetchBadgeCounts` callback that calls `GET /api/badge-counts` via `apiFetch`
+- Added `useEffect` with `setTimeout(fetchBadgeCounts, 0)` for initial fetch (avoids `react-hooks/set-state-in-effect` lint error) and `setInterval(fetchBadgeCounts, 60_000)` for auto-refresh every 60 seconds
+- Updated `badgeCounts` useMemo to derive from `apiBadgeCounts` + `dismissedBadges` state
+- Added `badgeKey` to nav items: attendance→'attendance', homework→'homework', notices→'notices', leaves→'leaves', fees→'fees', calendar→'events'
+- Badge shown only when count > 0 AND not dismissed
+- "More" button shows sum of all hidden items' badge counts
+
+### Preserved:
+- All framer-motion animations (haptic tap feedback, active pill transition, spring badge entrance)
+- Dark mode variants
+- Badge dismissal on tap
+- iOS safe area spacer
+- More Sheet with grouped sections
+
+## C. NotificationPanel.tsx — No Changes Needed
+- Already uses real API data from `/api/notifications` (no hardcoded counts found)
+- Verified the component fetches notifications dynamically with proper loading/error states
+
+Stage Summary:
+- MobileNav badges now display real-time counts from the database instead of hardcoded values
+- Auto-refresh every 60 seconds keeps counts current
+- Role-based filtering ensures each user sees relevant counts
+- All existing animations, styling, dark mode, and haptic feedback preserved
+- 0 ESLint errors on changed files (MobileNav.tsx, badge-counts/route.ts)
+- Pre-existing parsing error in AnalyticsDashboard.tsx (unrelated to this task)
+- Total system: 23 DB models, 36 API endpoints, 47+ React components, 14 sidebar nav items
+
+---
+Task ID: 3-a
+Agent: Fullstack Development Agent
+Task: Build Analytics & Reports Dashboard module for School ERP
+
+Work Log:
+
+## A. API Route: GET /api/analytics
+
+### Created `src/app/api/analytics/route.ts`
+- ADMIN-only endpoint using `getUserFromRequest` auth pattern (inline, not imported from auth.ts)
+- Uses direct `new PrismaClient()` with `db.$disconnect()` in finally block
+- Returns 7 analytics sections:
+  1. **Student Demographics**: Total count, gender distribution (MALE/FEMALE/OTHER), class-wise enrollment with class names
+  2. **Attendance Trends**: Last 30 days daily attendance rate (% present per day), monthly average
+  3. **Academic Performance**: Subject-wise average marks/percent across all exams, grade distribution (A/B/C/D/F)
+  4. **Fee Collection**: Total collected vs due, collection rate %, monthly collection for last 6 months, overdue count
+  5. **Library Stats**: Total books, available copies, issued books, overdue books, fines collected
+  6. **Transport Stats**: Total routes, students using transport, capacity utilization %
+  7. **Top Performers**: Top 5 students by average marks with name, class, grade
+
+## B. Frontend Component: AnalyticsDashboard.tsx
+
+### Created `src/components/analytics/AnalyticsDashboard.tsx`
+- `'use client'` directive, fetches data from `/api/analytics` via `apiFetch`
+- **Page Header**: BarChart3 icon with gradient, title "Analytics & Reports", subtitle, Export Report button (downloads JSON)
+- **6 Data Cards** (2x3 / 3x2 responsive grid):
+  - Total Students (gender ratio), Avg. Attendance (trend arrow), Avg. Performance (grade)
+  - Fee Collection (amount), Library Books (available/issued), Transport Usage (seats)
+  - Each card: icon with ring-4 ring-{color}-50, animated hover lift, dark mode support
+
+- **6 SVG Charts** (NO external chart library):
+  1. **Donut Chart** — Student gender distribution with animated stroke arcs, center count, color legend
+  2. **Line Chart** — Last 7 days attendance % with gradient area fill, animated path drawing, grid lines
+  3. **Horizontal Bar Chart** — Class enrollment per class with animated width bars
+  4. **Vertical Bar Chart** — Subject performance average % with colored bars
+  5. **Circular Progress Ring** — Fee collection rate with animated stroke, center percentage
+  6. **Stacked Horizontal Bar** — Grade distribution (A/B/C/D/F) with animated segment widths
+
+- **Top Performers Table**: Rank badges (gold/silver/bronze), name, class, average marks with mini progress bar, color-coded grade badges
+- **framer-motion** fadeInUp animations with staggered delays throughout
+- **Dark mode** support with `dark:` variants on all elements
+- **Loading skeletons** while data fetches
+- **Empty states** for missing data sections
+- **Color palette**: emerald/teal/amber/violet/rose (no blue/indigo)
+
+### Chart Sub-components (all SVG-based):
+- `DonutChart` — Animated arcs using stroke-dasharray/dashoffset with useInView trigger
+- `LineChart` — SVG path with gradient area fill, animated pathLength, dots with spring entrance
+- `HorizontalBarChart` — Animated width bars with stagger delays
+- `VerticalBarChart` — Animated height bars with auto margin-top
+- `ProgressRing` — Animated circular progress with center text
+- `StackedBar` — Animated stacked segments with conditional labels
+
+## C. Integration
+
+### AppShell.tsx
+- Added `import AnalyticsDashboard from '@/components/analytics/AnalyticsDashboard'`
+- Registered `currentView === 'analytics'` → renders `<AnalyticsDashboard />`
+
+### Sidebar.tsx
+- Added `BarChart3` import from lucide-react
+- Added analytics nav item: `{ id: 'analytics', label: 'Analytics', icon: BarChart3, roles: ['ADMIN'], section: 'reports' }`
+- Added new `'reports'` section with label "Reports" to sectionLabels and sections array
+
+### MobileNav.tsx
+- Added `BarChart3` import from lucide-react
+- Added analytics nav item with ADMIN role, `section: 'reports'`
+- Added `'reports'` to sectionLabels and sectionOrder
+
+## D. Files Created
+1. `src/app/api/analytics/route.ts`
+2. `src/components/analytics/AnalyticsDashboard.tsx`
+
+## E. Files Modified
+1. `src/components/layout/AppShell.tsx` — Analytics view registration
+2. `src/components/layout/Sidebar.tsx` — Analytics nav item + Reports section
+3. `src/components/layout/MobileNav.tsx` — Analytics nav item + Reports section
+
+Stage Summary:
+- Analytics & Reports page fully functional for ADMIN role
+- API returns rich data across 7 categories from 8+ Prisma models
+- 6 custom SVG chart components with framer-motion animations
+- Responsive grid layout with dark mode support
+- Export report feature (JSON download)
+- 0 ESLint errors on new/modified files
+- Total system: 23 DB models, 37 API endpoints, 48 React components, 15 sidebar nav items

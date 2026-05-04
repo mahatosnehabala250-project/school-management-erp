@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useStore, UserRole } from '@/store';
 import {
   LayoutDashboard,
@@ -20,8 +20,10 @@ import {
   GraduationCap,
   Bus,
   BookOpenCheck,
+  BarChart3,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { apiFetch } from '@/lib/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sheet,
@@ -37,7 +39,7 @@ interface NavItem {
   label: string;
   icon: React.ElementType;
   roles: UserRole[];
-  badge?: (role: UserRole) => number | undefined;
+  badgeKey?: string;
   section?: 'main' | 'academic' | 'communication' | 'settings';
 }
 
@@ -45,16 +47,17 @@ const navItems: NavItem[] = [
   { id: 'dashboard', label: 'Home', icon: LayoutDashboard, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'main' },
   { id: 'students', label: 'Students', icon: Users, roles: ['ADMIN'], section: 'main' },
   { id: 'teachers', label: 'Staff', icon: Briefcase, roles: ['ADMIN'], section: 'main' },
-  { id: 'attendance', label: 'Attendance', icon: ClipboardCheck, roles: ['ADMIN', 'TEACHER', 'PARENT'], badge: () => 2, section: 'academic' },
+  { id: 'attendance', label: 'Attendance', icon: ClipboardCheck, roles: ['ADMIN', 'TEACHER', 'PARENT'], badgeKey: 'attendance', section: 'academic' },
   { id: 'exams', label: 'Exams', icon: FileText, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'academic' },
-  { id: 'fees', label: 'Fees', icon: IndianRupee, roles: ['ADMIN', 'PARENT'], section: 'academic' },
-  { id: 'homework', label: 'Homework', icon: BookOpen, roles: ['TEACHER', 'PARENT', 'STUDENT'], badge: () => 3, section: 'academic' },
+  { id: 'fees', label: 'Fees', icon: IndianRupee, roles: ['ADMIN', 'PARENT'], badgeKey: 'fees', section: 'academic' },
+  { id: 'homework', label: 'Homework', icon: BookOpen, roles: ['TEACHER', 'PARENT', 'STUDENT'], badgeKey: 'homework', section: 'academic' },
   { id: 'timetable', label: 'Timetable', icon: CalendarDays, roles: ['TEACHER', 'PARENT', 'STUDENT'], section: 'academic' },
-  { id: 'notices', label: 'Notices', icon: Bell, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], badge: () => 4, section: 'communication' },
-  { id: 'calendar', label: 'Calendar', icon: CalendarRange, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'communication' },
-  { id: 'leaves', label: 'Leaves', icon: CalendarOff, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], badge: () => 1, section: 'communication' },
+  { id: 'notices', label: 'Notices', icon: Bell, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], badgeKey: 'notices', section: 'communication' },
+  { id: 'calendar', label: 'Calendar', icon: CalendarRange, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], badgeKey: 'events', section: 'communication' },
+  { id: 'leaves', label: 'Leaves', icon: CalendarOff, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], badgeKey: 'leaves', section: 'communication' },
   { id: 'transport', label: 'Transport', icon: Bus, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'communication' },
   { id: 'library', label: 'Library', icon: BookOpenCheck, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'communication' },
+  { id: 'analytics', label: 'Analytics', icon: BarChart3, roles: ['ADMIN'], section: 'reports' },
   { id: 'profile', label: 'Profile', icon: UserCircle, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'settings' },
   { id: 'settings', label: 'Settings', icon: Settings, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'settings' },
 ];
@@ -64,27 +67,53 @@ const sectionLabels: Record<string, { label: string }> = {
   academic: { label: 'Academic' },
   communication: { label: 'Communication' },
   settings: { label: 'Account' },
+  reports: { label: 'Reports' },
 };
 
-const sectionOrder = ['main', 'academic', 'communication', 'settings'] as const;
+const sectionOrder = ['main', 'academic', 'communication', 'reports', 'settings'] as const;
 
 export default function MobileNav() {
-  const { user, currentView, navigate } = useStore();
+  const { user, currentView, navigate, token } = useStore();
   const [activeTap, setActiveTap] = useState<string | null>(null);
   const [dismissedBadges, setDismissedBadges] = useState<Set<string>>(new Set());
   const [moreSheetOpen, setMoreSheetOpen] = useState(false);
+  const [apiBadgeCounts, setApiBadgeCounts] = useState<Record<string, number>>({});
+  const fetchIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Compute badge counts from nav items
+  // Fetch live badge counts from API
+  const fetchBadgeCounts = useCallback(async () => {
+    if (!token) return;
+    try {
+      const data = await apiFetch<Record<string, number>>('/api/badge-counts');
+      setApiBadgeCounts(data);
+    } catch {
+      // Silently fail — badges will show 0
+    }
+  }, [token]);
+
+  useEffect(() => {
+    // Use setTimeout for initial fetch to avoid calling setState directly in effect
+    const timeoutId = setTimeout(fetchBadgeCounts, 0);
+    fetchIntervalRef.current = setInterval(fetchBadgeCounts, 60_000);
+    return () => {
+      clearTimeout(timeoutId);
+      if (fetchIntervalRef.current) clearInterval(fetchIntervalRef.current);
+    };
+  }, [fetchBadgeCounts]);
+
+  // Compute badge counts from API data + dismissed state
   const badgeCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     navItems.forEach((item) => {
-      if (item.badge) {
-        const count = item.badge(user?.role || 'STUDENT');
-        if (count && count > 0 && !dismissedBadges.has(item.id)) counts[item.id] = count;
+      if (item.badgeKey && apiBadgeCounts[item.badgeKey]) {
+        const count = apiBadgeCounts[item.badgeKey];
+        if (count > 0 && !dismissedBadges.has(item.id)) {
+          counts[item.id] = count;
+        }
       }
     });
     return counts;
-  }, [user?.role, dismissedBadges]);
+  }, [apiBadgeCounts, dismissedBadges]);
 
   if (!user) return null;
 

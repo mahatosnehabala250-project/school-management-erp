@@ -69,12 +69,12 @@ export default function AttendanceHistory() {
         variant="ghost"
         size="sm"
         onClick={() => navigate('attendance')}
-        className="text-gray-500 hover:text-gray-900"
+        className="text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
       >
         <ArrowLeft className="h-4 w-4 mr-1" /> Back to Attendance
       </Button>
 
-      <h1 className="text-xl font-bold text-gray-900">Attendance History</h1>
+      <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Attendance History</h1>
 
       <Card className="border-0 shadow-sm">
         <CardContent className="pt-4">
@@ -87,20 +87,20 @@ export default function AttendanceHistory() {
               {history.map((h, idx) => {
                 const percent = Math.round((h.present / h.total) * 100);
                 return (
-                  <div key={idx} className="rounded-lg border p-3 hover:bg-gray-50 transition-colors">
+                  <div key={idx} className="rounded-lg border border-gray-100 dark:border-gray-800 p-3 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
                     <div className="flex items-center justify-between mb-2">
-                      <p className="text-sm font-medium text-gray-900">
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                         {new Date(h.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })}
                       </p>
-                      <Badge className={`border-0 text-xs font-bold ${percent >= 90 ? 'bg-emerald-100 text-emerald-700' : percent >= 75 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'}`}>
+                      <Badge className={`border-0 text-xs font-bold ${percent >= 90 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : percent >= 75 ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'}`}>
                         {percent}%
                       </Badge>
                     </div>
                     <div className="flex items-center gap-3">
                       <Progress value={percent} className="h-2 flex-1" />
-                      <div className="flex gap-3 text-xs text-gray-500 shrink-0">
-                        <span className="text-emerald-600">{h.present}P</span>
-                        <span className="text-red-500">{h.absent}A</span>
+                      <div className="flex gap-3 text-xs text-gray-500 dark:text-gray-400 shrink-0">
+                        <span className="text-emerald-600 dark:text-emerald-400">{h.present}P</span>
+                        <span className="text-red-500 dark:text-red-400">{h.absent}A</span>
                         <span>{h.total}T</span>
                       </div>
                     </div>
@@ -109,7 +109,7 @@ export default function AttendanceHistory() {
               })}
             </div>
           ) : (
-            <p className="text-sm text-gray-400 text-center py-8">No attendance history found</p>
+            <p className="text-sm text-gray-400 dark:text-gray-500 text-center py-8">No attendance history found</p>
           )}
         </CardContent>
       </Card>

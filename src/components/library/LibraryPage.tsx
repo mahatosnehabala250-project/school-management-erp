@@ -7,7 +7,6 @@ import {
   Plus,
   Search,
   X,
-  Loader2,
   BookMarked,
   Calendar,
   User,
@@ -29,6 +28,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Dialog,
   DialogContent,
@@ -321,7 +321,7 @@ export default function LibraryPage() {
               />
               {searchTerm && (
                 <button onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2">
-                  <X className="h-4 w-4 text-gray-400 hover:text-gray-600" />
+                  <X className="h-4 w-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" />
                 </button>
               )}
             </div>
@@ -351,11 +351,13 @@ export default function LibraryPage() {
             })}
           </div>
 
-          {/* Books Grid */}
+          {/* Loading Skeletons */}
           {loading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-8 w-8 animate-spin text-emerald-500" />
-            </div>
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {[1, 2, 3, 4].map((i) => (
+              <Skeleton key={i} className="h-64 w-full rounded-xl" />
+            ))}
+          </div>
           ) : filteredBooks.length === 0 ? (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center py-20">
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 mb-4">
@@ -434,7 +436,7 @@ export default function LibraryPage() {
                               <div className="space-y-3">
                                 <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3">
                                   <p className="font-semibold text-gray-900 dark:text-gray-100 text-sm">{book.title}</p>
-                                  <p className="text-xs text-gray-500">{book.author}</p>
+                                  <p className="text-xs text-gray-500 dark:text-gray-400">{book.author}</p>
                                 </div>
                                 <div>
                                   <Label>Student</Label>
@@ -478,10 +480,13 @@ export default function LibraryPage() {
       {/* ─── My Books Tab ─────────────────────────────────── */}
       {(activeTab === 'mybooks' || activeTab === 'issued') && (
         <div className="space-y-4">
+          {/* My Books Skeletons */}
           {loading ? (
-            <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-8 w-8 animate-spin text-emerald-500" />
-            </div>
+          <div className="space-y-3">
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-28 w-full rounded-xl" />
+            ))}
+          </div>
           ) : activeMyBooks.length === 0 ? (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center py-20">
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 mb-4">

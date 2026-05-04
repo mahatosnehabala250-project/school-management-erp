@@ -135,9 +135,9 @@ export default function TeacherList() {
     return (
       <div className="flex items-center justify-center py-20">
         <div className="text-center">
-          <ShieldCheck className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-500 font-medium">Access Restricted</p>
-          <p className="text-gray-400 text-sm mt-1">Only administrators can view staff directory</p>
+          <ShieldCheck className="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
+          <p className="text-gray-500 dark:text-gray-400 font-medium">Access Restricted</p>
+          <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Only administrators can view staff directory</p>
         </div>
       </div>
     );
@@ -152,8 +152,8 @@ export default function TeacherList() {
         transition={{ duration: 0.3 }}
       >
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Staff Directory</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Staff Directory</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
             {filteredTeachers.length} teacher{filteredTeachers.length !== 1 ? 's' : ''} found
           </p>
         </div>
@@ -161,37 +161,37 @@ export default function TeacherList() {
 
       {/* Summary Stats Bar */}
       <motion.div
-        className="flex items-center gap-4 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-100 px-4 py-3"
+        className="flex items-center gap-4 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 border border-amber-100 dark:border-amber-800 px-4 py-3"
         {...fadeInUp}
         transition={{ duration: 0.3, delay: 0.08 }}
       >
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100">
-            <GraduationCap className="h-4 w-4 text-amber-600" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30">
+            <GraduationCap className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           </div>
           <div>
-            <p className="text-lg font-bold text-gray-900">{summaryStats.total}</p>
-            <p className="text-[10px] text-gray-500 leading-none">Total</p>
+            <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{summaryStats.total}</p>
+            <p className="text-[10px] text-gray-500 dark:text-gray-400 leading-none">Total</p>
           </div>
         </div>
-        <div className="h-8 w-px bg-amber-200" />
+        <div className="h-8 w-px bg-amber-200 dark:bg-amber-800" />
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100">
-            <UserCheck className="h-4 w-4 text-emerald-600" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/30">
+            <UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <div>
-            <p className="text-lg font-bold text-gray-900">{summaryStats.active}</p>
-            <p className="text-[10px] text-gray-500 leading-none">Active</p>
+            <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{summaryStats.active}</p>
+            <p className="text-[10px] text-gray-500 dark:text-gray-400 leading-none">Active</p>
           </div>
         </div>
-        <div className="h-8 w-px bg-amber-200" />
+        <div className="h-8 w-px bg-amber-200 dark:bg-amber-800" />
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100">
-            <BookOpenCheck className="h-4 w-4 text-orange-600" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100 dark:bg-orange-900/30">
+            <BookOpenCheck className="h-4 w-4 text-orange-600 dark:text-orange-400" />
           </div>
           <div>
-            <p className="text-lg font-bold text-gray-900">{summaryStats.totalClasses}</p>
-            <p className="text-[10px] text-gray-500 leading-none">Assignments</p>
+            <p className="text-lg font-bold text-gray-900 dark:text-gray-100">{summaryStats.totalClasses}</p>
+            <p className="text-[10px] text-gray-500 dark:text-gray-400 leading-none">Assignments</p>
           </div>
         </div>
       </motion.div>
@@ -209,7 +209,7 @@ export default function TeacherList() {
             placeholder="Search by name, email, or employee ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 relative z-10 border-amber-200 focus-visible:ring-amber-400 bg-white/80"
+            className="pl-9 relative z-10 border-amber-200 dark:border-amber-800 focus-visible:ring-amber-400 bg-white/80 dark:bg-gray-900/80 dark:text-gray-100 dark:placeholder-gray-500"
           />
         </div>
       </motion.div>
@@ -254,23 +254,23 @@ export default function TeacherList() {
                       <div className="flex-1 min-w-0">
                         {/* Name row */}
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-base font-semibold text-gray-900">{teacher.name}</h3>
+                                          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">{teacher.name}</h3>
                           {!teacher.isActive && (
-                            <Badge className="bg-gray-100 text-gray-500 border-0 text-[10px] font-medium">
+                            <Badge className="bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border-0 text-[10px] font-medium">
                               Inactive
                             </Badge>
                           )}
                         </div>
 
                         {/* Contact */}
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 mt-1.5 text-xs text-gray-500">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 mt-1.5 text-xs text-gray-500 dark:text-gray-400">
                           <div className="flex items-center gap-1.5">
-                            <Mail className="h-3.5 w-3.5 text-gray-400" />
+                            <Mail className="h-3.5 w-3.5 text-gray-400 dark:text-gray-500" />
                             <span>{teacher.email}</span>
                           </div>
                           {teacher.phone && (
                             <div className="flex items-center gap-1.5">
-                              <Phone className="h-3.5 w-3.5 text-gray-400" />
+                              <Phone className="h-3.5 w-3.5 text-gray-400 dark:text-gray-500" />
                               <span>{teacher.phone}</span>
                             </div>
                           )}
@@ -280,16 +280,16 @@ export default function TeacherList() {
                         <div className="mt-3 flex flex-wrap items-center gap-2">
                           <Badge
                             variant="outline"
-                            className="text-[10px] px-2 py-0.5 bg-gray-50 text-gray-600 border-gray-200 font-mono"
+                            className="text-[10px] px-2 py-0.5 bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700 font-mono"
                           >
                             <Briefcase className="h-3 w-3 mr-1" />
                             {teacher.employeeId}
                           </Badge>
                           {teacher.qualification && (
-                            <span className="text-[11px] text-gray-500">{teacher.qualification}</span>
+                            <span className="text-[11px] text-gray-500 dark:text-gray-400">{teacher.qualification}</span>
                           )}
                           {teacher.specialization && (
-                            <Badge className="bg-amber-100 text-amber-700 border-0 text-[10px] font-medium">
+                            <Badge className="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-0 text-[10px] font-medium">
                               {teacher.specialization}
                             </Badge>
                           )}
@@ -300,11 +300,11 @@ export default function TeacherList() {
                           <div className="mt-3 flex flex-wrap gap-1.5">
                             {teacher.assignedClasses.map((cls) => (
                               <div key={cls.id} className="flex items-center gap-1">
-                                <Badge className="bg-emerald-100 text-emerald-700 border-0 text-[10px] font-medium px-2 py-0.5">
+                                <Badge className="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border-0 text-[10px] font-medium px-2 py-0.5">
                                   {cls.name}-{cls.section}
                                 </Badge>
                                 {cls.isClassTeacher && (
-                                  <Badge className="bg-violet-100 text-violet-700 border-0 text-[10px] font-medium px-2 py-0.5">
+                                  <Badge className="bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 border-0 text-[10px] font-medium px-2 py-0.5">
                                     <Users className="h-3 w-3 mr-0.5" />
                                     Class Teacher
                                   </Badge>
@@ -337,13 +337,13 @@ export default function TeacherList() {
               <GraduationCap className="h-8 w-8 text-amber-400" />
             </div>
           </div>
-          <p className="text-gray-700 font-semibold text-base">No teachers found</p>
-          <p className="text-gray-400 text-sm mt-1.5 max-w-xs mx-auto">
+          <p className="text-gray-700 dark:text-gray-300 font-semibold text-base">No teachers found</p>
+          <p className="text-gray-400 dark:text-gray-500 text-sm mt-1.5 max-w-xs mx-auto">
             Try adjusting your search to find staff members
           </p>
           <Button
             variant="outline"
-            className="mt-4 border-amber-200 text-amber-600 hover:bg-amber-50"
+            className="mt-4 border-amber-200 dark:border-amber-800 text-amber-600 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/50"
             size="sm"
             onClick={() => setSearch('')}
           >

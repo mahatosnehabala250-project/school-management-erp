@@ -137,13 +137,13 @@ function InfoRow({ icon: Icon, label, value, color = 'text-gray-600' }: {
   color?: string;
 }) {
   return (
-    <div className="flex items-center gap-3 py-2.5 px-3 rounded-lg bg-gray-50/80 hover:bg-gray-100/80 transition-colors">
-      <div className={`flex h-8 w-8 items-center justify-center rounded-lg shrink-0 ${color === 'text-gray-600' ? 'bg-gray-100' : ''}`}>
+    <div className="flex items-center gap-3 py-2.5 px-3 rounded-lg bg-gray-50/80 dark:bg-gray-800/50 hover:bg-gray-100/80 dark:hover:bg-gray-700/50 transition-colors">
+      <div className={`flex h-8 w-8 items-center justify-center rounded-lg shrink-0 ${color === 'text-gray-600' ? 'bg-gray-100 dark:bg-gray-700' : ''}`}>
         <Icon className={`h-4 w-4 ${color}`} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-gray-400 font-medium uppercase tracking-wider">{label}</p>
-        <p className="text-sm font-medium text-gray-900 mt-0.5 truncate">{value || '-'}</p>
+        <p className="text-xs text-gray-400 dark:text-gray-500 font-medium uppercase tracking-wider">{label}</p>
+        <p className="text-sm font-medium text-gray-900 dark:text-gray-100 mt-0.5 truncate">{value || '-'}</p>
       </div>
     </div>
   );
@@ -155,7 +155,7 @@ function ProfileSkeleton() {
   return (
     <div className="space-y-6">
       {/* Header skeleton */}
-      <div className="rounded-xl border-0 shadow-sm bg-white p-6">
+      <div className="rounded-xl border-0 shadow-sm bg-white dark:bg-gray-900 p-6">
         <div className="flex items-center gap-4">
           <Skeleton className="h-20 w-20 rounded-full" />
           <div className="space-y-2 flex-1">
@@ -168,7 +168,7 @@ function ProfileSkeleton() {
       {/* Cards skeleton */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {[1, 2].map((i) => (
-          <div key={i} className="rounded-xl border-0 shadow-sm bg-white p-6 space-y-4">
+          <div key={i} className="rounded-xl border-0 shadow-sm bg-white dark:bg-gray-900 p-6 space-y-4">
             <Skeleton className="h-5 w-32" />
             <div className="space-y-3">
               {[1, 2, 3].map((j) => (
@@ -247,7 +247,7 @@ export default function ProfilePage() {
 
   if (!profile) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+      <div className="flex flex-col items-center justify-center py-16 text-gray-400 dark:text-gray-500">
         <AlertCircle className="h-12 w-12 mb-3 opacity-50" />
         <p className="text-sm">Unable to load profile</p>
         <Button variant="outline" size="sm" className="mt-3" onClick={fetchProfile}>
@@ -263,8 +263,8 @@ export default function ProfilePage() {
     <div className="space-y-6 max-w-4xl mx-auto">
       {/* Page Title */}
       <motion.div {...fadeInUp} transition={{ duration: 0.4 }}>
-        <h1 className="text-xl font-bold text-gray-900">My Profile</h1>
-        <p className="text-sm text-gray-500 mt-1">View and manage your account information</p>
+        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">My Profile</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">View and manage your account information</p>
       </motion.div>
 
       {/* ─── Profile Header Card ─────────────────────────────────── */}
@@ -330,7 +330,7 @@ export default function ProfilePage() {
                 <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${role.lightBg}`}>
                   <User className={`h-4 w-4 ${role.text}`} />
                 </div>
-                <CardTitle className="text-base font-semibold text-gray-900">
+                <CardTitle className="text-base font-semibold text-gray-900 dark:text-gray-100">
                   Basic Information
                 </CardTitle>
               </div>
@@ -356,14 +356,14 @@ export default function ProfilePage() {
                   {profile.role === 'PARENT' && <UserCheck className={`h-4 w-4 ${role.text}`} />}
                   {profile.role === 'STUDENT' && <School className={`h-4 w-4 ${role.text}`} />}
                 </div>
-                <CardTitle className="text-base font-semibold text-gray-900">
+                <CardTitle className="text-base font-semibold text-gray-900 dark:text-gray-100">
                   {profile.role === 'ADMIN' && 'Admin Details'}
                   {profile.role === 'TEACHER' && 'Professional Details'}
                   {profile.role === 'PARENT' && 'Parent Details'}
                   {profile.role === 'STUDENT' && 'Academic Details'}
                 </CardTitle>
-              </div>
-            </CardHeader>
+                </div>
+              </CardHeader>
             <CardContent className="space-y-2">
               {profile.role === 'TEACHER' && profile.teacherProfile && (
                 <>
@@ -435,14 +435,14 @@ export default function ProfilePage() {
                 {profile.parentProfile.children.map((child) => (
                   <div
                     key={child.id}
-                    className="flex items-center gap-3 rounded-xl border border-gray-100 p-3.5 hover:bg-gray-50/80 transition-colors"
+                    className="flex items-center gap-3 rounded-xl border border-gray-100 dark:border-gray-800 p-3.5 hover:bg-gray-50/80 dark:hover:bg-gray-800/50 transition-colors"
                   >
                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-cyan-500 text-white text-sm font-bold shrink-0 shadow-sm">
                       {getInitials(child.user.name)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-gray-900 truncate">{child.user.name}</p>
-                      <div className="flex items-center gap-2 text-xs text-gray-500 mt-0.5">
+                      <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{child.user.name}</p>
+                      <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                         <span className="flex items-center gap-1">
                           <School className="h-3 w-3" />
                           {child.class.name}-{child.class.section}
@@ -467,10 +467,10 @@ export default function ProfilePage() {
         <Card className="border-0 shadow-sm rounded-xl">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100">
-                <Shield className="h-4 w-4 text-gray-500" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-800">
+                <Shield className="h-4 w-4 text-gray-500 dark:text-gray-400" />
               </div>
-              <CardTitle className="text-base font-semibold text-gray-900">
+              <CardTitle className="text-base font-semibold text-gray-900 dark:text-gray-100">
                 Account Information
               </CardTitle>
             </div>
@@ -504,7 +504,7 @@ export default function ProfilePage() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label htmlFor="edit-name" className="text-sm font-medium text-gray-700">
+              <Label htmlFor="edit-name" className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Full Name
               </Label>
               <Input
@@ -516,7 +516,7 @@ export default function ProfilePage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-phone" className="text-sm font-medium text-gray-700">
+              <Label htmlFor="edit-phone" className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Phone Number
               </Label>
               <Input
@@ -529,7 +529,7 @@ export default function ProfilePage() {
             </div>
             {(profile.role === 'PARENT' || profile.role === 'STUDENT') && (
               <div className="space-y-2">
-                <Label htmlFor="edit-address" className="text-sm font-medium text-gray-700">
+                <Label htmlFor="edit-address" className="text-sm font-medium text-gray-700 dark:text-gray-300">
                   Address
                 </Label>
                 <Input

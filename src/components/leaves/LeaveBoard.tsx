@@ -113,24 +113,24 @@ const statusConfig: Record<StatusType, {
 }> = {
   PENDING: {
     label: 'Pending',
-    color: 'text-amber-700 bg-amber-100 border-amber-200',
-    bg: 'bg-amber-50/50',
+    color: 'text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800',
+    bg: 'bg-amber-50/50 dark:bg-amber-900/20',
     borderGradient: 'from-amber-400 to-yellow-400',
     dotColor: 'bg-amber-500',
     icon: AlertCircle,
   },
   APPROVED: {
     label: 'Approved',
-    color: 'text-emerald-700 bg-emerald-100 border-emerald-200',
-    bg: 'bg-emerald-50/50',
+    color: 'text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800',
+    bg: 'bg-emerald-50/50 dark:bg-emerald-900/20',
     borderGradient: 'from-emerald-500 to-teal-500',
     dotColor: 'bg-emerald-500',
     icon: CheckCircle2,
   },
   REJECTED: {
     label: 'Rejected',
-    color: 'text-red-700 bg-red-100 border-red-200',
-    bg: 'bg-red-50/50',
+    color: 'text-red-700 dark:text-red-300 bg-red-100 dark:bg-red-900/30 border-red-200 dark:border-red-800',
+    bg: 'bg-red-50/50 dark:bg-red-900/20',
     borderGradient: 'from-red-500 to-rose-500',
     dotColor: 'bg-red-500',
     icon: XCircle,
@@ -230,8 +230,8 @@ export default function LeaveBoard() {
         transition={{ duration: 0.3 }}
       >
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Leave Requests</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Leave Requests</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
             {filteredLeaves.length} request{filteredLeaves.length !== 1 ? 's' : ''}
             {pendingCount > 0 && canApprove && (
               <span className="ml-1.5 inline-flex items-center gap-1 text-amber-600 font-medium">
@@ -268,8 +268,8 @@ export default function LeaveBoard() {
               onClick={() => setActiveFilter(tab.key)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 whitespace-nowrap ${
                 activeFilter === tab.key
-                  ? 'bg-emerald-100 text-emerald-700 shadow-sm'
-                  : 'bg-gray-50 text-gray-500 hover:bg-gray-100'
+                  ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 shadow-sm'
+                  : 'bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
               }`}
             >
               {tab.key !== 'all' && (
@@ -360,14 +360,14 @@ function LeaveCard({
               {/* Top row: Name + Status badge */}
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <h3 className="text-sm font-semibold text-gray-900 truncate">
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
                     {leave.studentName}
                   </h3>
-                  <div className="flex items-center gap-2 mt-0.5 text-xs text-gray-500">
+                  <div className="flex items-center gap-2 mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                     {leave.className && (
                       <>
                         <span>{leave.className}</span>
-                        <span className="text-gray-300">|</span>
+                        <span className="text-gray-300 dark:text-gray-600">|</span>
                       </>
                     )}
                     <span>Roll #{leave.rollNumber}</span>
@@ -380,29 +380,29 @@ function LeaveCard({
               </div>
 
               {/* Date range + Duration */}
-              <div className="flex items-center gap-3 mt-3 text-xs text-gray-600">
-                <div className="flex items-center gap-1.5 bg-white/70 rounded-lg px-2.5 py-1.5 shadow-sm">
-                  <CalendarOff className="h-3.5 w-3.5 text-gray-400" />
+              <div className="flex items-center gap-3 mt-3 text-xs text-gray-600 dark:text-gray-300">
+                <div className="flex items-center gap-1.5 bg-white/70 dark:bg-gray-800/70 rounded-lg px-2.5 py-1.5 shadow-sm">
+                  <CalendarOff className="h-3.5 w-3.5 text-gray-400 dark:text-gray-500" />
                   <span className="font-medium">
                     {formatDate(leave.startDate)}
                     {leave.startDate !== leave.endDate && (
-                      <> — <span className="text-gray-400">{formatDate(leave.endDate)}</span></>
+                      <> — <span className="text-gray-400 dark:text-gray-500">{formatDate(leave.endDate)}</span></>
                     )}
                   </span>
                 </div>
-                <div className="bg-white/70 rounded-lg px-2.5 py-1.5 shadow-sm">
-                  <span className="text-gray-400">{days} day{days > 1 ? 's' : ''}</span>
+                <div className="bg-white/70 dark:bg-gray-800/70 rounded-lg px-2.5 py-1.5 shadow-sm">
+                  <span className="text-gray-400 dark:text-gray-500">{days} day{days > 1 ? 's' : ''}</span>
                 </div>
               </div>
 
               {/* Reason */}
-              <p className="text-sm text-gray-600 mt-2.5 line-clamp-2 leading-relaxed">
+              <p className="text-sm text-gray-600 dark:text-gray-300 mt-2.5 line-clamp-2 leading-relaxed">
                 {leave.reason}
               </p>
 
               {/* Bottom row: Time + Actions */}
-              <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100/80">
-                <span className="flex items-center gap-1 text-[11px] text-gray-400">
+              <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100/80 dark:border-gray-800">
+                <span className="flex items-center gap-1 text-[11px] text-gray-400 dark:text-gray-500">
                   <Clock className="h-3 w-3" />
                   {getRelativeTime(leave.createdAt)}
                 </span>
@@ -449,16 +449,16 @@ function EmptyState({ hasFilter, onClear }: { hasFilter: boolean; onClear: () =>
       transition={{ duration: 0.4 }}
     >
       <div className="relative inline-flex items-center justify-center mb-4">
-        <div className="absolute h-24 w-24 rounded-full bg-emerald-50" />
-        <div className="absolute h-18 w-18 rounded-full bg-emerald-100/60" style={{ width: '72px', height: '72px' }} />
-        <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
-          <CalendarOff className="h-8 w-8 text-emerald-400" />
+        <div className="absolute h-24 w-24 rounded-full bg-emerald-50 dark:bg-emerald-950/30" />
+        <div className="absolute h-18 w-18 rounded-full bg-emerald-100/60 dark:bg-emerald-900/20" style={{ width: '72px', height: '72px' }} />
+        <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/30">
+          <CalendarOff className="h-8 w-8 text-emerald-400 dark:text-emerald-500" />
         </div>
       </div>
-      <p className="text-gray-700 font-semibold text-base">
+      <p className="text-gray-700 dark:text-gray-300 font-semibold text-base">
         {hasFilter ? 'No matching requests' : 'No leave requests'}
       </p>
-      <p className="text-gray-400 text-sm mt-1.5 max-w-xs mx-auto">
+      <p className="text-gray-400 dark:text-gray-500 text-sm mt-1.5 max-w-xs mx-auto">
         {hasFilter
           ? 'Try adjusting your filters to see more results'
           : 'Leave requests will appear here once submitted'}
@@ -466,7 +466,7 @@ function EmptyState({ hasFilter, onClear }: { hasFilter: boolean; onClear: () =>
       {hasFilter && (
         <Button
           variant="outline"
-          className="mt-4 border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+          className="mt-4 border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
           size="sm"
           onClick={onClear}
         >
@@ -548,7 +548,7 @@ function LeaveRequestForm({
           {/* Child selector for parents */}
           {isParent && (
             <div className="space-y-1.5">
-              <Label className="text-gray-700 font-medium">Student *</Label>
+              <Label className="text-gray-700 dark:text-gray-300 font-medium">Student *</Label>
               {loadingChildren ? (
                 <Skeleton className="h-9 w-full rounded-md" />
               ) : studentChildren.length > 0 ? (
@@ -572,7 +572,7 @@ function LeaveRequestForm({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-gray-700 font-medium">Start Date *</Label>
+              <Label className="text-gray-700 dark:text-gray-300 font-medium">Start Date *</Label>
               <Input
                 type="date"
                 value={startDate}
@@ -582,7 +582,7 @@ function LeaveRequestForm({
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-gray-700 font-medium">End Date *</Label>
+              <Label className="text-gray-700 dark:text-gray-300 font-medium">End Date *</Label>
               <Input
                 type="date"
                 value={endDate}
@@ -596,7 +596,7 @@ function LeaveRequestForm({
 
           {/* Duration preview */}
           {startDate && endDate && new Date(endDate) >= new Date(startDate) && (
-            <div className="bg-emerald-50 rounded-lg px-3 py-2 text-sm text-emerald-700 flex items-center gap-2">
+            <div className="bg-emerald-50 dark:bg-emerald-900/30 rounded-lg px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
               <CalendarOff className="h-4 w-4 text-emerald-500" />
               <span>
                 <strong>{calcDays(startDate, endDate)}</strong> day{calcDays(startDate, endDate) > 1 ? 's' : ''} of leave
@@ -605,7 +605,7 @@ function LeaveRequestForm({
           )}
 
           <div className="space-y-1.5">
-            <Label className="text-gray-700 font-medium">Reason *</Label>
+            <Label className="text-gray-700 dark:text-gray-300 font-medium">Reason *</Label>
             <Textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}

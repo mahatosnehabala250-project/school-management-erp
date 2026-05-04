@@ -22,6 +22,7 @@ import {
   Sparkles,
   Bus,
   BookOpenCheck,
+  BarChart3,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -55,6 +56,7 @@ const navItems: NavItem[] = [
   { id: 'leaves', label: 'Leave Requests', icon: CalendarOff, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'communication' },
   { id: 'transport', label: 'Transport', icon: Bus, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'communication' },
   { id: 'library', label: 'Library', icon: BookOpenCheck, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'communication' },
+  { id: 'analytics', label: 'Analytics', icon: BarChart3, roles: ['ADMIN'], section: 'reports' },
   { id: 'profile', label: 'My Profile', icon: UserCircle, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'settings' },
   { id: 'settings', label: 'Settings', icon: Settings, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'settings' },
 ];
@@ -64,6 +66,7 @@ const sectionLabels: Record<string, { label: string; icon?: React.ElementType }>
   academic: { label: 'Academic' },
   communication: { label: 'Communication' },
   settings: { label: 'Account' },
+  reports: { label: 'Reports' },
 };
 
 export default function Sidebar() {
@@ -75,7 +78,7 @@ export default function Sidebar() {
   const visibleItems = navItems.filter((item) => item.roles.includes(user.role));
 
   // Group items by section
-  const sections = ['main', 'academic', 'communication', 'settings'] as const;
+  const sections = ['main', 'academic', 'communication', 'reports', 'settings'] as const;
   const groupedItems = sections.map((section) => ({
     section,
     ...sectionLabels[section],
