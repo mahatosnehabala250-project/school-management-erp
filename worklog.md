@@ -1865,3 +1865,67 @@ Stage Summary:
 3. File upload for documents/photos
 4. Analytics dashboard enhancements
 5. Data export (CSV/Excel)
+
+---
+Task ID: 14
+Agent: Main Agent
+Task: Fix Fee Payment Collection Flow with Real API & Confirmation Receipt
+
+Work Log:
+
+## Problem Identified
+1. **MarkPaidDialog** had FAKE API call — `handleSubmit` just used `setTimeout(800)` without calling `/api/fees/pay`
+2. **No success confirmation** — After "Confirm Payment", only a toast appeared, no receipt shown
+3. **No parent payment flow** — Parents couldn't pay their own children's fees
+4. **No data refresh** — After marking paid, the list wasn't refreshed
+
+## A. Fixed MarkPaidDialog (Complete Rewrite)
+- **Real API Call**: Uses `apiPut('/api/fees/pay', { paymentId, paymentMethod, amount })` to actually save payment
+- **3-Step Flow**: 
+  1. **Payment Form** — Shows student name, class, fee name, amount with gradient summary card. Payment method selection with visual cards (Cash, UPI, Bank Transfer, Online) with icons
+  2. **Confirm Screen** — Shows payment details summary with method icon, warning badge to verify, Back + Confirm buttons
+  3. **Processing** — Animated spinner with "Processing Payment... Please wait" message
+- **Proper Error Handling**: Catches API errors and shows toast, falls back to form
+- **Data Refresh**: `onSuccess` callback triggers `fetchData()` to refresh the payment list
+
+## B. Created PaymentSuccessDialog (New Component)
+- **Animated Success Animation**: Ring pulse animation, green checkmark with spring physics, "Payment Successful! 🎉" heading
+- **Receipt Card**: Shows inside the dialog with:
+  - Receipt number in monospace badge
+  - Amount paid (large bold emerald text)
+  - Student name, Fee type, Payment method (with icon), Paid date, Collected by
+- **Print Receipt Button**: Opens a new window with professional A4 receipt layout (same design as before but with "PAYMENT SUCCESSFUL" badge)
+- **Done Button**: Closes dialog and refreshes
+- **framer-motion**: Staggered entrance animations for each section
+
+## C. Updated FeePaymentList (Enhanced)
+- **Role-aware buttons**:
+  - ADMIN: "Collect Fee" button (emerald solid)
+  - PARENT: "Pay Now" button (emerald→teal gradient)
+- **Summary Stats Bar** (Admin only): Collected amount, Pending amount, Overdue count in colored gradient cards
+- **Overdue Warning** (Parent only): Amber alert banner showing "X overdue fees — please pay immediately" with late charges warning
+- **Overdue Badge**: Red "Overdue" badge on past-due unpaid items
+- **Data Refresh**: `useCallback` + `fetchData()` function called after successful payment
+- **Better empty state**: "No fee records found — All fees are up to date!"
+
+## D. Files Modified
+1. `src/components/fees/MarkPaidDialog.tsx` — Complete rewrite with real API + 3-step flow
+2. `src/components/fees/PaymentSuccessDialog.tsx` — New component (receipt confirmation)
+3. `src/components/fees/FeePaymentList.tsx` — Enhanced with role-aware buttons, stats, overdue warnings
+
+## E. Who Saves the Payment?
+| Role | Button | What Happens |
+|------|--------|-------------|
+| **ADMIN** | "Collect Fee" | Admin selects payment method → Confirms → API saves to DB → Receipt shown |
+| **PARENT** | "Pay Now" | Parent selects payment method → Confirms → API saves to DB → Receipt shown |
+| **TEACHER** | No button (no fee access) | N/A |
+| **STUDENT** | No button (no fee access) | N/A |
+
+Stage Summary:
+- Fee collection flow fully functional with real API integration
+- Both Admin and Parent can submit payments
+- Success confirmation with animated receipt card shown after every payment
+- Print receipt available in new window
+- 0 ESLint errors
+- API endpoint `/api/fees/pay` already existed and works correctly
+- Files changed: 3 (MarkPaidDialog, PaymentSuccessDialog, FeePaymentList)
