@@ -2512,3 +2512,37 @@ Stage Summary:
 - Additional: Made page.tsx verifyToken more resilient (only logout on auth errors, not server errors)
 - Remaining: Some 500 errors due to Supabase proxy limitations (not auth-related, won't cause logout)
 - Login flow is now stable — user stays logged in after admin login ✅
+---
+Task ID: 3
+Agent: Main Agent
+Task: Implement AI Assistant feature for School ERP
+
+Work Log:
+- User asked: "n8n ka is project mein kise use ho sakta he, ya ai agent ka"
+- Explained n8n vs AI Agent use cases for School ERP
+- Created AI Assistant backend API at /api/ai-assistant/route.ts
+  - Uses z-ai-web-dev-sdk (LLM) for AI chat completions
+  - Role-aware system prompts (Admin/Teacher/Parent/Student)
+  - Multi-turn conversation support with in-memory session store
+  - Message history trimming (max 20 messages)
+  - Rate limiting protection
+- Built AI Assistant UI component at /components/ai-assistant/AIAssistantPage.tsx
+  - Beautiful chat interface with gradient header
+  - Typing indicator animation (3 bouncing dots)
+  - 6 suggested prompt cards (Dashboard, Performance, Fees, Attendance, Exams, Communication)
+  - Message bubbles with timestamps
+  - Fullscreen mode toggle
+  - Clear conversation button
+  - Hindi/English bilingual UI
+- Added AI Assistant to Sidebar navigation (all 4 roles)
+- Added AI Assistant to MobileNav
+- Added AI Assistant route to AppShell ViewRenderer
+- Tested API: returns contextual, role-aware responses ✅
+- Zero lint errors ✅
+
+Stage Summary:
+- New feature: AI Assistant (chatbot) integrated into School ERP
+- Backend: z-ai-web-dev-sdk LLM with school-specific system prompts
+- Frontend: Modern chat UI with animations, suggestions, fullscreen
+- Available to all roles: Admin, Teacher, Parent, Student
+- Located in sidebar under "Communication" section

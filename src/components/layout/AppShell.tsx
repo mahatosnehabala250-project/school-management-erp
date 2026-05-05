@@ -37,6 +37,7 @@ import AnalyticsDashboard from '@/components/analytics/AnalyticsDashboard';
 import ChatPage from '@/components/messages/ChatPage';
 import EventsPage from '@/components/events/EventsPage';
 import NotificationTemplates from '@/components/settings/NotificationTemplates';
+import AIAssistantPage from '@/components/ai-assistant/AIAssistantPage';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -109,6 +110,9 @@ function ViewRenderer() {
 
   // Events
   if (currentView === 'events') return <EventsPage />;
+
+  // AI Assistant
+  if (currentView === 'ai-assistant') return <AIAssistantPage />;
 
   // Notification Templates
   if (currentView === 'notification-templates') return <NotificationTemplates />;

@@ -25,6 +25,7 @@ import {
   CalendarHeart,
   GripHorizontal,
   X,
+  Bot,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { apiFetch } from '@/lib/api';
@@ -56,6 +57,7 @@ const navItems: NavItem[] = [
   { id: 'library', label: 'Library', icon: BookOpenCheck, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'communication' },
   { id: 'messages', label: 'Messages', icon: MessageSquare, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], badgeKey: 'messages', section: 'communication' },
   { id: 'events', label: 'Events', icon: CalendarHeart, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'communication' },
+  { id: 'ai-assistant', label: 'AI Assistant', icon: Bot, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'communication' },
   { id: 'notification-templates', label: 'Templates', icon: FileText, roles: ['ADMIN'], section: 'communication' },
   { id: 'analytics', label: 'Analytics', icon: BarChart3, roles: ['ADMIN'], section: 'reports' },
   { id: 'profile', label: 'Profile', icon: UserCircle, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'settings' },
