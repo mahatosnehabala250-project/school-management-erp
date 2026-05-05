@@ -1,19 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-
-// Helper to extract user from token
-function getUserFromRequest(request: Request) {
-  const authHeader = request.headers.get('Authorization');
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-  const token = authHeader.split(' ')[1];
-  try {
-    const decoded = Buffer.from(token, 'base64').toString('utf-8');
-    const [userId, role] = decoded.split(':');
-    return { userId, role };
-  } catch {
-    return null;
-  }
-}
+import { getUserFromRequest } from '@/lib/jwt';
 
 // GET /api/profile - Get current user's full profile
 export async function GET(request: Request) {

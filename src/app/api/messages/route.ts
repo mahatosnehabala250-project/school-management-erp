@@ -1,23 +1,10 @@
 import { NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
+import { getUserFromRequest } from '@/lib/jwt';
 
 function getDb() {
   // Create a fresh client to avoid stale model caching in dev server
   return new PrismaClient({ log: ['warn'] });
-}
-
-function getUserFromRequest(request: Request) {
-  const authHeader = request.headers.get('Authorization');
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-  try {
-    const decoded = Buffer.from(authHeader.split(' ')[1], 'base64').toString('utf-8');
-    const parts = decoded.split(':');
-    const userId = parts[0];
-    const role = parts[1];
-    return { userId, role };
-  } catch {
-    return null;
-  }
 }
 
 // GET - Fetch messages (inbox, conversation, or all)

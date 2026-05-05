@@ -47,9 +47,15 @@ export default function Home() {
           if (me) {
             setUser(me);
           }
-        } catch {
-          // Token invalid, logout
-          logout();
+        } catch (err: any) {
+          // Only logout on auth errors (401/403), not on server errors (500)
+          // Server errors are transient and shouldn't kill the session
+          const msg = (err.message || '').toLowerCase();
+          if (msg.includes('unauthorized') || msg.includes('expired') || msg.includes('session')) {
+            logout();
+          }
+          // For 500/timeout errors, keep the user logged in —
+          // the auth-expired event from apiFetch will handle forced logouts
         }
       }
     };

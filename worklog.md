@@ -2488,3 +2488,27 @@ Stage Summary:
 - Login page renders with gradient branding, email/password form, and 4 demo accounts
 - Preview should now work in the Preview Panel
 - All existing functionality preserved from previous session
+---
+Task ID: 2
+Agent: Main Agent
+Task: Fix admin login immediate signout bug
+
+Work Log:
+- User reported: "admin login ke baad turant sign out ho ja rahi hoon"
+- Investigated full auth flow: LoginPage → apiPost('/api/auth/login') → login() → AppShell
+- Tested login API directly: returns correct JWT token + user data ✅
+- Tested /api/auth/me with token: returns 200 ✅
+- Tested /api/dashboard/stats: returned 401 "User not found" ❌ ROOT CAUSE FOUND
+- Found 39 API route files had BROKEN local `getUserFromRequest` functions that tried to base64-decode JWT tokens instead of using jwt.verify()
+- The broken pattern: `Buffer.from(token, 'base64').toString('utf-8')` which fails on JWT tokens
+- The correct function already existed in `@/lib/jwt` using `jwt.verify()`
+- Used subagent to fix ALL 39 files: removed broken local function, added `import { getUserFromRequest } from '@/lib/jwt'`
+- Verified: ZERO 401 errors after fix on all endpoints
+- Also hardened page.tsx verifyToken: only logout on auth errors, not transient 500 errors
+
+Stage Summary:
+- ROOT CAUSE: 39 API routes had base64-based token decoding that failed on JWT tokens → 401 → forceLogout() → immediate signout
+- FIX: Replaced broken getUserFromRequest with proper JWT verification from @/lib/jwt in all 39 files
+- Additional: Made page.tsx verifyToken more resilient (only logout on auth errors, not server errors)
+- Remaining: Some 500 errors due to Supabase proxy limitations (not auth-related, won't cause logout)
+- Login flow is now stable — user stays logged in after admin login ✅
