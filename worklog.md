@@ -2043,3 +2043,110 @@ Stage Summary:
 - 0 ESLint errors
 - All role permissions are correctly implemented
 
+---
+Task ID: 10
+Agent: UI/UX Enhancement Agent
+Task: Fix login page floating label bug, premium redesign of login page and admin dashboard
+
+Work Log:
+
+## A. Critical Bug Fix — Dynamic Tailwind Class Construction
+
+### LoginPage.tsx Line 47 Bug
+- **Root Cause**: `className={`absolute left-${Icon ? '11' : '4'} ...`}` — Tailwind CSS cannot detect dynamically constructed class names. `left-11` and `left-4` were never compiled into CSS, causing labels to display incorrectly.
+- **Fix**: Replaced entire `FloatingInput` component with `LabeledInput` using standard label-above-input pattern (no floating labels), eliminating the dynamic class entirely.
+
+## B. Login Page Premium Redesign (LoginPage.tsx)
+
+### Layout: Split-Screen Design
+- **Left Panel (50%/55%)**: Hidden on mobile, visible on md+ screens
+  - Deep gradient background: `from-slate-900 via-emerald-900 to-slate-900`
+  - School name "Vidya Mandir School" in large elegant white text
+  - Subtitle: "Empowering Education Since 1985"
+  - Subtle SVG grid pattern overlay (GridPattern component, opacity 0.04)
+  - Glowing orb animation (radial gradient, scale pulse, opacity animation)
+  - 6 floating geometric shapes with randomized motion paths
+  - 3 feature highlights with icons: Real-time Attendance (BarChart3), Smart Fee Management (Users), Parent-Teacher Connect (MessageSquare)
+  - Bottom: "Powered by Vidya ERP" with gradient divider lines
+
+### Right Panel (50%/45%)
+- Clean white (light) / gray-950 (dark) background
+- Centered login form card with max-w-md
+- Gradient accent bar with scaleX entrance animation
+- Header: "Welcome Back" title, "Sign in to your school account" subtitle
+- Proper input fields with **standard label-above-input pattern**:
+  - Email: Mail icon, "Email Address" label
+  - Password: Lock icon, "Password" label, eye toggle button with AnimatePresence
+  - Focus states: emerald border, shadow ring
+- Sign In button: gradient (emerald to teal), rounded-xl, shimmer loading effect
+- "Forgot Password?" link (visual only)
+- Divider with "Demo Accounts" text
+- 2x2 grid of demo account cards with role icons:
+  - Admin (Shield icon, emerald), Teacher (GraduationCapIcon, amber)
+  - Parent (UserCheck, teal), Student (UserCircle, violet)
+  - Click to auto-fill credentials, whileHover lift, whileTap scale
+- Footer: "© 2025 Vidya Mandir School. All rights reserved."
+
+### Mobile (below md breakpoint)
+- Stacked vertically: compact school branding (logo + name + subtitle) on top
+- Form card below with proper padding
+- Left panel completely hidden
+- Demo cards remain 2x2 grid
+
+### Design Specifications
+- All framer-motion entrance animations (staggered delays: 0.15s to 0.9s)
+- Zero dynamic Tailwind class names (all full string literals)
+- Emerald/teal/amber/slate color palette (no blue/indigo)
+- Full dark mode support with dark: variants
+- All existing functionality preserved: login API, demo account clicks, error handling, toast notifications
+
+## C. Admin Dashboard Premium Enhancement (AdminDashboard.tsx)
+
+### 1. Welcome Greeting Banner
+- Full-width gradient card (emerald-600 → teal-500) replacing simple header
+- "Welcome back, Dr. Rajesh Kumar" greeting with today's formatted date
+- "System Active" badge with breathing animation
+- Radial gradient overlay for visual depth
+
+### 2. Decorative Mesh Background
+- Subtle SVG grid pattern (MeshBackground component)
+- Fixed positioning, pointer-events-none, z-index: -10
+- opacity-[0.03] light, opacity-[0.02] dark mode
+- 60px grid spacing with 0.5px stroke
+
+### 3. Stat Card Trend Indicators
+- New `TrendIndicator` component with animated entrance
+- Each stat card shows trend: "↑ 12% vs last month" (green) or "↓ 2.5% vs last month" (red)
+- Students: ↑ 12%, Teachers: ↑ 3%, Fees: ↑ 8%, Attendance: ↓ 2.5%
+- Stat card padding increased (p-4 → p-5) for refined spacing
+
+### 4. Recent Activity Timeline
+- New "Recent Activity" card in 3-column grid (with Homework + Today's Classes)
+- Activity icon with colored background (emerald/teal/amber/violet/rose)
+- 5 hardcoded activity items:
+  - New student admitted (2h ago)
+  - Fee payment received (5h ago)
+  - Mid-term exam schedule published (8h ago)
+  - Leave request approved (1 day ago)
+  - Homework assignments created (1 day ago)
+- Staggered entrance animations, max-height scroll
+
+### 5. Refined Design Elements
+- All cards: border border-gray-100 dark:border-gray-800 (was border-0)
+- Icon rings: Added dark mode variants (dark:ring-{color}-900/30)
+- Quick action labels: Added dark mode text color (dark:text-gray-300)
+- Section header icons: Added dark mode ring backgrounds
+- Notice cards: Added dark border variants (dark:border-gray-800)
+- Better typography hierarchy with consistent spacing
+
+## Files Modified
+1. `src/components/auth/LoginPage.tsx` — Complete rewrite (premium split-screen)
+2. `src/components/dashboard/AdminDashboard.tsx` — Premium enhancements
+
+Stage Summary:
+- Fixed critical dynamic Tailwind class bug that broke floating labels
+- Login page completely redesigned with premium split-screen layout
+- Standard label-above-input pattern replaces buggy floating labels
+- Admin dashboard enhanced with welcome banner, mesh background, trend indicators, activity timeline
+- Full dark mode support on both components
+- 0 ESLint errors, dev server compiling cleanly
