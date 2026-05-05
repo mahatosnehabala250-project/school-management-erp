@@ -36,6 +36,7 @@ import LibraryPage from '@/components/library/LibraryPage';
 import AnalyticsDashboard from '@/components/analytics/AnalyticsDashboard';
 import ChatPage from '@/components/messages/ChatPage';
 import EventsPage from '@/components/events/EventsPage';
+import NotificationTemplates from '@/components/settings/NotificationTemplates';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -108,6 +109,9 @@ function ViewRenderer() {
 
   // Events
   if (currentView === 'events') return <EventsPage />;
+
+  // Notification Templates
+  if (currentView === 'notification-templates') return <NotificationTemplates />;
 
   // Analytics
   if (currentView === 'analytics') return <AnalyticsDashboard />

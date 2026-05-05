@@ -24,10 +24,12 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  teacherProfile  TeacherProfile?
-  parentProfile   ParentProfile?
-  studentProfile  StudentProfile?
-  notices         Notice[]
+  teacherProfile    TeacherProfile?
+  parentProfile     ParentProfile?
+  studentProfile    StudentProfile?
+  notices           Notice[]
+  sentMessages      Message[] @relation("MessageSender")
+  receivedMessages  Message[] @relation("MessageReceiver")
 }
 
 // ─── Teacher Profile ──────────────────────────────────────────────
@@ -371,13 +373,30 @@ model Book {
 
 model Message {
   id          String   @id @default(cuid())
-  senderId    String   // User ID
+  senderId    String
+  sender      User     @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
   receiverId  String?  // User ID (null = broadcast)
+  receiver    User?    @relation("MessageReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
   subject     String?
   content     String
   priority    String   @default("NORMAL") // NORMAL, IMPORTANT, URGENT
   status      String   @default("SENT") // SENT, READ, ARCHIVED
   isBroadcast Boolean  @default(false) // true = sent to all
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ─── Notification Templates ──────────────────────────────────
+
+model NotificationTemplate {
+  id          String   @id @default(cuid())
+  name        String   // e.g. "Fee Reminder", "Attendance Alert"
+  type        String   // SMS, EMAIL, PUSH, IN_APP
+  subject     String?  // For email templates
+  body        String   // Template body with {{variables}}
+  variables   String   @default("[]") // JSON array of variable names
+  isActive    Boolean  @default(true)
+  category    String   @default("GENERAL") // FEE, ATTENDANCE, EXAM, GENERAL, TRANSPORT
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }

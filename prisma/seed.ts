@@ -5,7 +5,7 @@ async function seed() {
   console.log('🌱 Seeding database...');
 
   // Clear existing data (order matters: child tables first, then parent tables)
-  const tables = ['bookIssue', 'transportAssignment', 'leaveRequest', 'calendarEvent', 'attendance', 'mark', 'exam', 'feePayment', 'feeStructure', 'notice', 'classSubject', 'teacherClassAssignment', 'homework', 'timetableSlot', 'studentProfile', 'parentProfile', 'teacherProfile', 'user', 'book', 'transportRoute', 'subject', 'class', 'message', 'schoolEvent'];
+  const tables = ['bookIssue', 'transportAssignment', 'leaveRequest', 'calendarEvent', 'attendance', 'mark', 'exam', 'feePayment', 'feeStructure', 'notice', 'classSubject', 'teacherClassAssignment', 'homework', 'timetableSlot', 'studentProfile', 'parentProfile', 'teacherProfile', 'user', 'book', 'transportRoute', 'subject', 'class', 'message', 'schoolEvent', 'notificationTemplate'];
   for (const t of tables) {
     try { await (db as any)[t].deleteMany(); } catch {}
   }
@@ -516,6 +516,75 @@ async function seed() {
   ]);
 
   console.log('✅ Messages & Events seed completed!');
+
+  // ─── Notification Templates ─────────────────────────────
+  console.log('📋 Seeding notification templates...');
+  await Promise.all([
+    db.notificationTemplate.create({
+      data: {
+        name: 'Fee Payment Reminder',
+        type: 'EMAIL',
+        subject: 'Fee Payment Due - {{studentName}}',
+        body: 'Dear {{parentName}},\n\nThis is a gentle reminder that the fee of ₹{{amount}} for {{studentName}} is due on {{dueDate}}. Please ensure timely payment to avoid late charges.\n\nYou can make the payment online through the school portal or at the school office.\n\nRegards,\nVidya Mandir School Accounts Department',
+        variables: JSON.stringify(['parentName', 'studentName', 'amount', 'dueDate']),
+        category: 'FEE',
+        isActive: true,
+      },
+    }),
+    db.notificationTemplate.create({
+      data: {
+        name: 'Attendance Alert',
+        type: 'SMS',
+        body: '{{parentName}}, {{studentName}} was marked {{status}} today ({{date}}). If you believe this is incorrect, please contact the class teacher within 24 hours. - Vidya Mandir School',
+        variables: JSON.stringify(['parentName', 'studentName', 'status', 'date']),
+        category: 'ATTENDANCE',
+        isActive: true,
+      },
+    }),
+    db.notificationTemplate.create({
+      data: {
+        name: 'Exam Schedule Notification',
+        type: 'IN_APP',
+        body: 'Dear students, {{examName}} for {{subject}} is scheduled on {{examDate}} at {{examTime}}. Please ensure you are well-prepared. All the best!',
+        variables: JSON.stringify(['examName', 'subject', 'examDate', 'examTime']),
+        category: 'EXAM',
+        isActive: true,
+      },
+    }),
+    db.notificationTemplate.create({
+      data: {
+        name: 'Transport Delay Alert',
+        type: 'SMS',
+        body: 'Parents, Route {{routeName}} is delayed by {{delayMinutes}} minutes today due to {{reason}}. Estimated arrival time at pickup point: {{eta}}. We apologize for the inconvenience. - Vidya Mandir Transport',
+        variables: JSON.stringify(['routeName', 'delayMinutes', 'reason', 'eta']),
+        category: 'TRANSPORT',
+        isActive: true,
+      },
+    }),
+    db.notificationTemplate.create({
+      data: {
+        name: 'General Announcement',
+        type: 'IN_APP',
+        body: '{{message}}',
+        variables: JSON.stringify(['message']),
+        category: 'GENERAL',
+        isActive: true,
+      },
+    }),
+    db.notificationTemplate.create({
+      data: {
+        name: 'Low Attendance Warning',
+        type: 'EMAIL',
+        subject: 'Low Attendance Warning - {{studentName}}',
+        body: 'Dear {{parentName}},\n\nWe wish to inform you that {{studentName}}\'s attendance is currently {{percentage}}%, which is below the required minimum of 75%.\n\nAs per school policy, students with attendance below 75% may not be permitted to appear for examinations. We request you to ensure regular attendance going forward.\n\nIf there are any medical or personal reasons for the absence, please submit the necessary documentation to the class teacher.\n\nRegards,\nVidya Mandir School Administration',
+        variables: JSON.stringify(['parentName', 'studentName', 'percentage']),
+        category: 'ATTENDANCE',
+        isActive: true,
+      },
+    }),
+  ]);
+
+  console.log('✅ Notification Templates seed completed!');
 }
 
 seed().catch(e => { console.error('Seed failed:', e.message); process.exit(1); }).finally(() => process.exit(0));

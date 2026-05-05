@@ -160,3 +160,43 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Print-specific styles */
+@media print {
+  /* Hide non-printable elements */
+  .no-print, .no-print * {
+    display: none !important;
+  }
+  /* Ensure print area takes full page */
+  .print-area {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: white;
+    z-index: 99999;
+    padding: 20px;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-area, .print-area * {
+    visibility: visible;
+  }
+  /* Page setup */
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+  /* Force white background and black text for print */
+  body {
+    background: white !important;
+    color: black !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* Remove shadows for clean print */
+  .shadow-sm, .shadow-md, .shadow-lg, .shadow {
+    box-shadow: none !important;
+  }
+}

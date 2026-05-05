@@ -60,6 +60,7 @@ const navItems: NavItem[] = [
   { id: 'library', label: 'Library', icon: BookOpenCheck, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'communication' },
   { id: 'messages', label: 'Messages', icon: MessageSquare, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'communication' },
   { id: 'events', label: 'Events', icon: CalendarHeart, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'communication' },
+  { id: 'notification-templates', label: 'Templates', icon: FileText, roles: ['ADMIN'], section: 'communication' },
   { id: 'analytics', label: 'Analytics', icon: BarChart3, roles: ['ADMIN'], section: 'reports' },
   { id: 'profile', label: 'My Profile', icon: UserCircle, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'settings' },
   { id: 'settings', label: 'Settings', icon: Settings, roles: ['ADMIN', 'TEACHER', 'PARENT', 'STUDENT'], section: 'settings' },

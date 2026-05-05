@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { useStore } from '@/store';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,8 +11,8 @@ import { Separator } from '@/components/ui/separator';
 import {
   ArrowLeft,
   Award,
-  Star,
-  TrendingUp,
+  Printer,
+  ArrowRight,
 } from 'lucide-react';
 import ReportCardPrint from './ReportCardPrint';
 
@@ -57,10 +57,19 @@ function gradeColor(grade: string): string {
   return 'text-red-600';
 }
 
+function getPrintGradeColor(grade: string): string {
+  if (grade === 'A+' || grade === 'A') return '#059669';
+  if (grade === 'B+' || grade === 'B') return '#d97706';
+  if (grade === 'C') return '#ea580c';
+  if (grade === 'D') return '#dc2626';
+  return '#991b1b';
+}
+
 export default function ReportCard() {
   const { selectedExamId, navigate, user } = useStore();
   const [report, setReport] = useState<ReportCardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showPrintView, setShowPrintView] = useState(false);
 
   useEffect(() => {
     async function fetchData() {
@@ -95,6 +104,10 @@ export default function ReportCard() {
     fetchData();
   }, [selectedExamId, user]);
 
+  const handlePrint = useCallback(() => {
+    window.print();
+  }, []);
+
   if (loading) {
     return (
       <div className="space-y-4">
@@ -115,6 +128,178 @@ export default function ReportCard() {
     );
   }
 
+  // Print-friendly view
+  if (showPrintView) {
+    const totalMax = report.subjects.reduce((sum, s) => sum + s.maxMarks, 0);
+    const totalObtained = report.subjects.reduce((sum, s) => sum + s.marksObtained, 0);
+    const overallPercent = totalMax > 0 ? Math.round((totalObtained / totalMax) * 100 * 10) / 10 : 0;
+    const overallGrade = getGrade(totalObtained, totalMax);
+
+    return (
+      <div className="print-area no-print-skip" style={{ color: '#000', background: '#fff', minHeight: '100vh' }}>
+        {/* Back button — hidden during actual print */}
+        <div className="no-print" style={{ marginBottom: '12px' }}>
+          <button
+            onClick={() => setShowPrintView(false)}
+            className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-all"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Report Card
+          </button>
+        </div>
+
+        {/* School Header */}
+        <div style={{ textAlign: 'center', borderBottom: '3px double #059669', paddingBottom: '16px', marginBottom: '20px' }}>
+          <h1 style={{ fontSize: '24px', fontWeight: 800, letterSpacing: '2px', textTransform: 'uppercase', color: '#065f46', margin: '0 0 4px 0' }}>
+            VIDYA MANDIR SCHOOL
+          </h1>
+          <p style={{ fontSize: '12px', color: '#666', margin: '0' }}>123 Education Lane, New Delhi - 110001</p>
+          <h2 style={{ fontSize: '14px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '3px', color: '#059669', margin: '12px 0 4px 0' }}>
+            Academic Report Card
+          </h2>
+          <p style={{ fontSize: '11px', color: '#888' }}>
+            Academic Year: 2025-2026 | Examination: {report.examName}
+          </p>
+        </div>
+
+        {/* Student Details */}
+        <div style={{ border: '1px solid #d1d5db', borderRadius: '8px', background: '#f0fdf4', padding: '16px', marginBottom: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 24px' }}>
+            <div style={{ fontSize: '13px' }}>
+              <span style={{ fontWeight: 500, color: '#666' }}>Student Name: </span>
+              <span style={{ fontWeight: 600, color: '#111' }}>{report.studentName}</span>
+            </div>
+            <div style={{ fontSize: '13px' }}>
+              <span style={{ fontWeight: 500, color: '#666' }}>Roll No: </span>
+              <span style={{ fontWeight: 600, color: '#111' }}>{report.rollNumber}</span>
+            </div>
+            <div style={{ fontSize: '13px' }}>
+              <span style={{ fontWeight: 500, color: '#666' }}>Class &amp; Section: </span>
+              <span style={{ fontWeight: 600, color: '#111' }}>{report.className}</span>
+            </div>
+            <div style={{ fontSize: '13px' }}>
+              <span style={{ fontWeight: 500, color: '#666' }}>Admission No: </span>
+              <span style={{ fontWeight: 600, color: '#111' }}>{report.admissionNo}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Marks Table */}
+        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '20px' }}>
+          <thead>
+            <tr>
+              <th style={{ width: '40px', background: '#059669', color: '#fff', padding: '10px 12px', textAlign: 'left', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1px', borderTopLeftRadius: '8px' }}>#</th>
+              <th style={{ background: '#059669', color: '#fff', padding: '10px 12px', textAlign: 'left', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1px' }}>Subject</th>
+              <th style={{ width: '90px', background: '#059669', color: '#fff', padding: '10px 12px', textAlign: 'center', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1px' }}>Max Marks</th>
+              <th style={{ width: '100px', background: '#059669', color: '#fff', padding: '10px 12px', textAlign: 'center', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1px' }}>Marks Obtained</th>
+              <th style={{ width: '80px', background: '#059669', color: '#fff', padding: '10px 12px', textAlign: 'center', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1px' }}>Percentage</th>
+              <th style={{ width: '70px', background: '#059669', color: '#fff', padding: '10px 12px', textAlign: 'center', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1px', borderTopRightRadius: '8px' }}>Grade</th>
+            </tr>
+          </thead>
+          <tbody>
+            {report.subjects.map((s, idx) => {
+              const pct = s.maxMarks > 0 ? Math.round((s.marksObtained / s.maxMarks) * 100 * 10) / 10 : 0;
+              const calcGrade = getGrade(s.marksObtained, s.maxMarks);
+              return (
+                <tr key={idx} style={{ background: idx % 2 === 0 ? '#fff' : '#f9fafb' }}>
+                  <td style={{ borderBottom: '1px solid #e5e7eb', padding: '8px 12px', fontSize: '12px', color: '#666' }}>{idx + 1}</td>
+                  <td style={{ borderBottom: '1px solid #e5e7eb', padding: '8px 12px', fontSize: '13px', fontWeight: 600, color: '#111' }}>{s.subject}</td>
+                  <td style={{ borderBottom: '1px solid #e5e7eb', padding: '8px 12px', fontSize: '12px', textAlign: 'center', color: '#666' }}>{s.maxMarks}</td>
+                  <td style={{ borderBottom: '1px solid #e5e7eb', padding: '8px 12px', fontSize: '13px', textAlign: 'center', fontWeight: 700, color: '#111' }}>{s.marksObtained}</td>
+                  <td style={{ borderBottom: '1px solid #e5e7eb', padding: '8px 12px', fontSize: '12px', textAlign: 'center', color: '#666' }}>{pct}%</td>
+                  <td style={{ borderBottom: '1px solid #e5e7eb', padding: '8px 12px', textAlign: 'center' }}>
+                    <span style={{ display: 'inline-block', borderRadius: '9999px', padding: '2px 10px', fontSize: '11px', fontWeight: 700, color: '#fff', background: getPrintGradeColor(calcGrade) }}>
+                      {calcGrade}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+            {/* Total Row */}
+            <tr style={{ background: '#f0fdf4', borderTop: '2px solid #059669' }}>
+              <td colSpan={2} style={{ padding: '10px 12px', fontSize: '13px', fontWeight: 700, color: '#065f46', borderBottom: '1px solid #e5e7eb' }}>TOTAL</td>
+              <td style={{ padding: '10px 12px', fontSize: '14px', textAlign: 'center', fontWeight: 800, color: '#111', borderBottom: '1px solid #e5e7eb' }}>{totalMax}</td>
+              <td style={{ padding: '10px 12px', fontSize: '14px', textAlign: 'center', fontWeight: 800, color: '#111', borderBottom: '1px solid #e5e7eb' }}>{totalObtained}</td>
+              <td style={{ padding: '10px 12px', fontSize: '14px', textAlign: 'center', fontWeight: 800, color: '#065f46', borderBottom: '1px solid #e5e7eb' }}>{overallPercent}%</td>
+              <td style={{ padding: '10px 12px', textAlign: 'center', borderBottom: '1px solid #e5e7eb' }}>
+                <span style={{ display: 'inline-block', borderRadius: '9999px', padding: '2px 10px', fontSize: '12px', fontWeight: 700, color: '#fff', background: getPrintGradeColor(overallGrade) }}>
+                  {overallGrade}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        {/* Summary Cards */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '24px' }}>
+          <div style={{ border: '1px solid #d1fae5', borderRadius: '8px', background: '#f0fdf4', padding: '12px', textAlign: 'center' }}>
+            <div style={{ fontSize: '20px', fontWeight: 800, color: '#111' }}>{totalObtained}/{totalMax}</div>
+            <div style={{ fontSize: '9px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1px', color: '#666', marginTop: '2px' }}>Total Marks</div>
+          </div>
+          <div style={{ border: '1px solid #fde68a', borderRadius: '8px', background: '#fffbeb', padding: '12px', textAlign: 'center' }}>
+            <div style={{ fontSize: '20px', fontWeight: 800, color: '#111' }}>{overallPercent}%</div>
+            <div style={{ fontSize: '9px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1px', color: '#666', marginTop: '2px' }}>Overall Percentage</div>
+          </div>
+          <div style={{ border: '1px solid #d1fae5', borderRadius: '8px', background: '#f0fdf4', padding: '12px', textAlign: 'center' }}>
+            <div style={{ fontSize: '20px', fontWeight: 800, color: '#065f46' }}>{overallGrade}</div>
+            <div style={{ fontSize: '9px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1px', color: '#666', marginTop: '2px' }}>Overall Grade</div>
+          </div>
+        </div>
+
+        {/* Grading Scale Reference */}
+        <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', padding: '12px', marginBottom: '24px' }}>
+          <h3 style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', color: '#555', marginBottom: '8px' }}>
+            Grading Scale Reference
+          </h3>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+            {[
+              { label: 'A+ : 90-100%', color: '#059669' },
+              { label: 'A : 80-89%', color: '#10b981' },
+              { label: 'B+ : 70-79%', color: '#d97706' },
+              { label: 'B : 60-69%', color: '#f59e0b' },
+              { label: 'C : 50-59%', color: '#ea580c' },
+              { label: 'D : 40-49%', color: '#ef4444' },
+              { label: 'F : Below 40%', color: '#991b1b' },
+            ].map((g) => (
+              <span key={g.label} style={{ display: 'flex', alignItems: 'center', gap: '6px', borderRadius: '9999px', background: '#f3f4f6', padding: '4px 10px', fontSize: '11px', color: '#444' }}>
+                <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '9999px', background: g.color }} />
+                {g.label}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Signature Lines */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #e5e7eb', paddingTop: '40px', marginTop: '8px' }}>
+          <div style={{ width: '160px', textAlign: 'center' }}>
+            <div style={{ marginTop: '40px', borderTop: '1px solid #9ca3af' }} />
+            <div style={{ fontSize: '11px', fontWeight: 600, color: '#555', marginTop: '4px' }}>Class Teacher</div>
+          </div>
+          <div style={{ width: '160px', textAlign: 'center' }}>
+            <div style={{ marginTop: '40px', borderTop: '1px solid #9ca3af' }} />
+            <div style={{ fontSize: '11px', fontWeight: 600, color: '#555', marginTop: '4px' }}>Principal</div>
+          </div>
+        </div>
+
+        {/* Date of Issue */}
+        <div style={{ textAlign: 'right', fontSize: '11px', color: '#888', marginTop: '20px' }}>
+          Date of Issue: {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}
+        </div>
+
+        {/* Print button — hidden during actual print */}
+        <div className="no-print" style={{ textAlign: 'center', marginTop: '24px' }}>
+          <button
+            onClick={handlePrint}
+            className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:from-emerald-700 hover:to-teal-700 transition-all"
+          >
+            <Printer className="h-4 w-4" />
+            Print Report Card
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <Button
@@ -128,7 +313,18 @@ export default function ReportCard() {
 
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Report Card</h1>
-        <ReportCardPrint />
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowPrintView(true)}
+            className="flex items-center gap-1.5 text-emerald-600 border-emerald-200 hover:bg-emerald-50 dark:text-emerald-400 dark:border-emerald-800 dark:hover:bg-emerald-950/30"
+          >
+            <Printer className="h-4 w-4" />
+            <span className="hidden sm:inline">Print</span>
+          </Button>
+          <ReportCardPrint />
+        </div>
       </div>
 
       {/* Student Header */}

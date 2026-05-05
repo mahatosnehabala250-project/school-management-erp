@@ -109,7 +109,7 @@ export default function FeeStructureList() {
         </div>
       ) : (
         <div className="text-center py-8">
-          <IndianRupee className="h-10 w-10 text-gray-300 mx-auto mb-2" />
+          <IndianRupee className="h-10 w-10 text-gray-300 dark:text-gray-600 mx-auto mb-2" />
           <p className="text-gray-500 dark:text-gray-400 text-sm">No fee structures found</p>
         </div>
       )}

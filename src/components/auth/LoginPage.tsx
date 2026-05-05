@@ -35,10 +35,10 @@ function FloatingInput({
         autoComplete={autoComplete}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        className={`peer w-full h-12 ${Icon ? 'pl-11' : 'pl-4'} ${showPassword !== undefined ? 'pr-11' : 'pr-4'} rounded-xl border-2 bg-white/80 backdrop-blur-sm text-gray-900 text-sm placeholder-transparent outline-none transition-all duration-200 ${
+        className={`peer w-full h-12 ${Icon ? 'pl-11' : 'pl-4'} ${showPassword !== undefined ? 'pr-11' : 'pr-4'} rounded-xl border-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm text-gray-900 dark:text-gray-100 text-sm placeholder-transparent outline-none transition-all duration-200 ${
           focused
-            ? 'border-emerald-400 shadow-[0_0_0_3px_rgba(16,185,129,0.1)]'
-            : 'border-gray-200 hover:border-gray-300'
+            ? 'border-emerald-400 dark:border-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.1)] dark:shadow-[0_0_0_3px_rgba(16,185,129,0.2)]'
+            : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
         }`}
         placeholder={label}
       />
@@ -46,8 +46,8 @@ function FloatingInput({
         htmlFor={id}
         className={`absolute left-${Icon ? '11' : '4'} transition-all duration-200 pointer-events-none ${
           isFloating
-            ? '-top-2.5 text-[11px] font-semibold text-emerald-600 bg-white px-1.5 rounded'
-            : 'top-1/2 -translate-y-1/2 text-sm text-gray-400'
+            ? '-top-2.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-white dark:bg-gray-900 px-1.5 rounded'
+            : 'top-1/2 -translate-y-1/2 text-sm text-gray-400 dark:text-gray-500'
         }`}
       >
         {label}
@@ -106,15 +106,23 @@ function BackgroundWaves() {
 
 /* ── Floating particles ── */
 function FloatingParticles() {
-  const particles = Array.from({ length: 20 }, (_, i) => ({
-    id: i,
-    size: Math.random() * 4 + 2,
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-    duration: Math.random() * 12 + 10,
-    delay: Math.random() * 5,
-    opacity: Math.random() * 0.15 + 0.05,
-  }));
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const particles = mounted
+    ? Array.from({ length: 20 }, (_, i) => ({
+        id: i,
+        size: Math.random() * 4 + 2,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        duration: Math.random() * 12 + 10,
+        delay: Math.random() * 5,
+        opacity: Math.random() * 0.15 + 0.05,
+      }))
+    : [];
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -279,7 +287,7 @@ export default function LoginPage() {
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 w-full max-w-md"
       >
-        <Card className="w-full shadow-2xl border border-white/20 backdrop-blur-xl bg-white/95 rounded-2xl overflow-hidden">
+        <Card className="w-full shadow-2xl border border-white/20 dark:border-gray-700/50 backdrop-blur-xl bg-white/95 dark:bg-gray-900/95 rounded-2xl overflow-hidden">
           {/* Animated gradient accent bar */}
           <motion.div
             className="h-1.5 bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-500"
@@ -340,10 +348,10 @@ export default function LoginPage() {
                   className="h-px w-6 bg-emerald-300"
                 />
               </div>
-              <CardTitle className="text-2xl font-bold text-gray-900 tracking-tight">
+              <CardTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100 tracking-tight">
                 Vidya Mandir School
               </CardTitle>
-              <CardDescription className="mt-1.5 text-gray-500 text-sm">
+              <CardDescription className="mt-1.5 text-gray-500 dark:text-gray-400 text-sm">
                 School Management System — Sign in to continue
               </CardDescription>
             </motion.div>
@@ -366,7 +374,7 @@ export default function LoginPage() {
                     exit={{ opacity: 0, height: 0, y: -5 }}
                     className="overflow-hidden"
                   >
-                    <div className="rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-700 flex items-center gap-2">
+                    <div className="rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 p-3 text-sm text-red-700 dark:text-red-300 flex items-center gap-2">
                       <div className="h-1.5 w-1.5 rounded-full bg-red-500 shrink-0" />
                       {error}
                     </div>
@@ -407,15 +415,15 @@ export default function LoginPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5, delay: 0.6 }}
-              className="mt-7 border-t border-gray-100 pt-5"
+              className="mt-7 border-t border-gray-100 dark:border-gray-700 pt-5"
             >
-              <p className="text-xs text-center text-gray-400 mb-3 font-medium tracking-wide uppercase">Demo Accounts</p>
+              <p className="text-xs text-center text-gray-400 dark:text-gray-500 mb-3 font-medium tracking-wide uppercase">Demo Accounts</p>
               <div className="grid grid-cols-2 gap-2">
                 {[
-                  { role: 'Admin', email: 'admin@school.com', color: 'from-emerald-50 to-emerald-100/50 border-emerald-200/60 hover:border-emerald-300 hover:bg-emerald-50' },
-                  { role: 'Teacher', email: 'priya@school.com', color: 'from-amber-50 to-amber-100/50 border-amber-200/60 hover:border-amber-300 hover:bg-amber-50' },
-                  { role: 'Parent', email: 'suresh@mail.com', color: 'from-teal-50 to-teal-100/50 border-teal-200/60 hover:border-teal-300 hover:bg-teal-50' },
-                  { role: 'Student', email: 'adm001@school.com', color: 'from-violet-50 to-violet-100/50 border-violet-200/60 hover:border-violet-300 hover:bg-violet-50' },
+                  { role: 'Admin', email: 'admin@school.com', color: 'from-emerald-50 to-emerald-100/50 dark:from-emerald-950/30 dark:to-emerald-900/20 border-emerald-200/60 dark:border-emerald-800/40 hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/30' },
+                  { role: 'Teacher', email: 'priya@school.com', color: 'from-amber-50 to-amber-100/50 dark:from-amber-950/30 dark:to-amber-900/20 border-amber-200/60 dark:border-amber-800/40 hover:border-amber-300 dark:hover:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/30' },
+                  { role: 'Parent', email: 'suresh@mail.com', color: 'from-teal-50 to-teal-100/50 dark:from-teal-950/30 dark:to-teal-900/20 border-teal-200/60 dark:border-teal-800/40 hover:border-teal-300 dark:hover:border-teal-700 hover:bg-teal-50 dark:hover:bg-teal-900/30' },
+                  { role: 'Student', email: 'adm001@school.com', color: 'from-violet-50 to-violet-100/50 dark:from-violet-950/30 dark:to-violet-900/20 border-violet-200/60 dark:border-violet-800/40 hover:border-violet-300 dark:hover:border-violet-700 hover:bg-violet-50 dark:hover:bg-violet-900/30' },
                 ].map((demo, idx) => (
                   <motion.div
                     key={demo.role}
@@ -425,8 +433,8 @@ export default function LoginPage() {
                     className={`rounded-xl bg-gradient-to-br ${demo.color} p-2.5 border cursor-pointer transition-all duration-200`}
                     onClick={() => { setEmail(demo.email); setPassword('admin123'); }}
                   >
-                    <p className="font-semibold text-gray-800 text-xs">{demo.role}</p>
-                    <p className="mt-0.5 truncate text-[11px] text-gray-500">{demo.email}</p>
+                    <p className="font-semibold text-gray-800 dark:text-gray-200 text-xs">{demo.role}</p>
+                    <p className="mt-0.5 truncate text-[11px] text-gray-500 dark:text-gray-400">{demo.email}</p>
                   </motion.div>
                 ))}
               </div>

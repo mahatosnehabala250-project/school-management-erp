@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { PrismaClient } = require('@prisma/client');
+import { PrismaClient } from '@prisma/client';
 
 function getUserFromRequest(request: Request) {
   const authHeader = request.headers.get('Authorization');
@@ -22,6 +21,7 @@ export async function GET(request: Request) {
     if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
 
     const db = new PrismaClient();
+    try {
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
     const type = searchParams.get('type');
@@ -35,8 +35,10 @@ export async function GET(request: Request) {
       orderBy: { eventDate: 'desc' },
     });
 
-    await db.$disconnect();
     return NextResponse.json(events);
+    } finally {
+      await db.$disconnect();
+    }
   } catch (error) {
     console.error('Events fetch error:', error);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
@@ -50,41 +52,43 @@ export async function POST(request: Request) {
     if (auth.role !== 'ADMIN') return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
 
     const db = new PrismaClient();
-    const body = await request.json();
+    try {
+      const body = await request.json();
 
-    const {
-      title,
-      description,
-      eventType,
-      eventDate,
-      venue,
-      organizer,
-      status,
-      images,
-      highlights,
-    } = body;
-
-    if (!title || !eventDate) {
-      await db.$disconnect();
-      return NextResponse.json({ message: 'Title and event date are required' }, { status: 400 });
-    }
-
-    const event = await db.schoolEvent.create({
-      data: {
+      const {
         title,
-        description: description || null,
-        eventType: eventType || 'CULTURAL',
-        eventDate: new Date(eventDate),
-        venue: venue || null,
-        organizer: organizer || null,
-        status: status || 'UPCOMING',
-        images: images ? (typeof images === 'string' ? images : JSON.stringify(images)) : '[]',
-        highlights: highlights ? (typeof highlights === 'string' ? highlights : JSON.stringify(highlights)) : null,
-      },
-    });
+        description,
+        eventType,
+        eventDate,
+        venue,
+        organizer,
+        status,
+        images,
+        highlights,
+      } = body;
 
-    await db.$disconnect();
-    return NextResponse.json(event, { status: 201 });
+      if (!title || !eventDate) {
+        return NextResponse.json({ message: 'Title and event date are required' }, { status: 400 });
+      }
+
+      const event = await db.schoolEvent.create({
+        data: {
+          title,
+          description: description || null,
+          eventType: eventType || 'CULTURAL',
+          eventDate: new Date(eventDate),
+          venue: venue || null,
+          organizer: organizer || null,
+          status: status || 'UPCOMING',
+          images: images ? (typeof images === 'string' ? images : JSON.stringify(images)) : '[]',
+          highlights: highlights ? (typeof highlights === 'string' ? highlights : JSON.stringify(highlights)) : null,
+        },
+      });
+
+      return NextResponse.json(event, { status: 201 });
+    } finally {
+      await db.$disconnect();
+    }
   } catch (error) {
     console.error('Events create error:', error);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });

@@ -34,18 +34,38 @@ export async function GET(
       orderBy: { student: { rollNumber: 'asc' } },
     });
 
-    const exam = await db.exam.findUnique({
+    const examData = await db.exam.findUnique({
       where: { id },
       include: { subject: true, class: true },
     });
 
-    if (!exam) return NextResponse.json({ message: 'Exam not found' }, { status: 404 });
+    if (!examData) return NextResponse.json({ message: 'Exam not found' }, { status: 404 });
+
+    // Flatten exam to match component interface
+    const exam = {
+      id: examData.id,
+      name: examData.name,
+      subject: examData.subject?.name || 'Unknown',
+      className: examData.class ? `${examData.class.name} ${examData.class.section}` : 'Unknown',
+      maxMarks: examData.maxMarks,
+      date: examData.date?.toISOString() || '',
+    };
+
+    // Flatten marks to match component interface
+    const flatMarks = marks.map(m => ({
+      studentId: m.studentId,
+      studentName: m.student?.user?.name || 'Unknown',
+      rollNumber: m.student?.rollNumber || '',
+      marksObtained: m.marksObtained,
+      maxMarks: exam.maxMarks,
+      remarks: m.remarks || undefined,
+    }));
 
     // For students: only return their own marks
     if (auth.role === 'STUDENT') {
       const student = await db.studentProfile.findUnique({ where: { userId: auth.userId } });
       if (student) {
-        const myMark = marks.find(m => m.studentId === student.id);
+        const myMark = flatMarks.find(m => m.studentId === student.id);
         return NextResponse.json({ exam, marks: myMark ? [myMark] : [] });
       }
     }
@@ -59,12 +79,12 @@ export async function GET(
           select: { id: true },
         });
         const childIds = new Set(children.map(c => c.id));
-        const filteredMarks = marks.filter(m => childIds.has(m.studentId));
+        const filteredMarks = flatMarks.filter(m => childIds.has(m.studentId));
         return NextResponse.json({ exam, marks: filteredMarks });
       }
     }
 
-    return NextResponse.json({ exam, marks });
+    return NextResponse.json({ exam, marks: flatMarks });
   } catch (error) {
     console.error('Exam marks error:', error);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });

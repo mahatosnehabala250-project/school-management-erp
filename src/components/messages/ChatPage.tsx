@@ -422,8 +422,6 @@ export default function ChatPage() {
         <Button
           onClick={() => setComposeOpen(true)}
           className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-md shadow-emerald-500/20 gap-2"
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
         >
           <MessageSquarePlus className="h-4 w-4" />
           <span className="hidden sm:inline">Compose</span>

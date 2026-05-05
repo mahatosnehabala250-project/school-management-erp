@@ -328,7 +328,7 @@ export default function FeePaymentList() {
         </div>
       ) : (
         <div className="text-center py-8">
-          <CreditCard className="h-10 w-10 text-gray-300 mx-auto mb-2" />
+          <CreditCard className="h-10 w-10 text-gray-300 dark:text-gray-600 mx-auto mb-2" />
           <p className="text-gray-500 dark:text-gray-400 text-sm">No payments found</p>
         </div>
       )}
