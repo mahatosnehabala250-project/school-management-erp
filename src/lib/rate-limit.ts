@@ -112,9 +112,9 @@ function getIdentifier(request: Request): string {
  * Pre-configured rate limiters for common use cases
  */
 export const rateLimiters = {
-  /** Strict: 5 attempts per 15 minutes (for login) */
+  /** Strict: 20 attempts per 15 minutes (for login) */
   login: (request: Request) =>
-    checkRateLimit(request, { windowMs: 15 * 60 * 1000, maxRequests: 5 }),
+    checkRateLimit(request, { windowMs: 15 * 60 * 1000, maxRequests: 20 }),
 
   /** Medium: 20 requests per minute (for password reset) */
   passwordReset: (request: Request) =>
