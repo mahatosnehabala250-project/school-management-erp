@@ -2310,3 +2310,52 @@ Stage Summary:
 - Forgot Password and Change Password fully functional with premium UI
 - Security headers applied via next.config.ts
 - System ready for real-world deployment with proper authentication
+
+---
+Task ID: 8
+Agent: Main Architect
+Task: Supabase Integration - Save credentials, install SDK, create client utility, prepare for PostgreSQL migration
+
+Work Log:
+- Saved all Supabase credentials in `.env` file:
+  - NEXT_PUBLIC_SUPABASE_URL: https://terigclpzmwyqraplwmd.supabase.co
+  - NEXT_PUBLIC_SUPABASE_ANON_KEY: (anon public key saved)
+  - SUPABASE_SERVICE_ROLE_KEY: (service role key saved)
+  - SUPABASE_ACCESS_TOKEN: REDACTED
+  - SUPABASE_PUBLISHABLE_KEY: sb_publishable_qeZechTlX5mVTmDAYAp1VQ_7gbjUKH6
+  - SUPABASE_DATABASE_URL: (pooler connection string template saved, needs actual password)
+  - DIRECT_DATABASE_URL: (direct connection template saved, needs actual password)
+- Installed `@supabase/supabase-js@2.105.3` package
+- Created `src/lib/supabase.ts` with:
+  - `supabase` client (browser-safe, uses anon key)
+  - `supabaseAdmin` client (server-only, uses service role key)
+  - Helper functions: getSupabaseUrl(), getSupabasePublishableKey(), getSupabaseAccessToken()
+- Updated `src/lib/db.ts` with proper singleton pattern for production + fresh client getter
+- Updated `prisma/schema.prisma` with PostgreSQL provider + relationMode="prisma" (prepared, reverted to SQLite for dev)
+- Created `supabase-migration.sql` with step-by-step migration instructions
+- Verified Prisma generates correctly for both SQLite (current) and PostgreSQL (future)
+- DATABASE_URL currently points to SQLite for local development
+- Supabase DB URL is saved and ready to activate when user provides actual DB password
+
+Stage Summary:
+- All Supabase credentials saved in .env file
+- @supabase/supabase-js package installed and configured
+- Supabase client utility created at src/lib/supabase.ts
+- PostgreSQL migration ready (schema validated, generate works)
+- Project continues to work with SQLite for local development
+- To switch to Supabase: provide DB password, update DATABASE_URL, change provider to "postgresql", run prisma db push
+
+---
+## Current Project Status (Round 8)
+
+### Supabase Integration: ✅ CONFIGURED (pending DB password)
+- All credentials saved in .env
+- JS client available for: Storage, Real-time, Auth, Edge Functions
+- Prisma ready to switch to PostgreSQL when password provided
+- Migration script created at supabase-migration.sql
+
+### System Health: ✅ STABLE
+- Dev server running on port 3000
+- 0 ESLint errors
+- SQLite database operational with full seed data
+- All 4 user roles working

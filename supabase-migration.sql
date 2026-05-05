@@ -1,0 +1,33 @@
+-- ═══════════════════════════════════════════════════════════
+-- Supabase Deployment Migration Script
+-- ═══════════════════════════════════════════════════════════
+-- 
+-- HOW TO MIGRATE TO SUPABASE:
+-- 
+-- Step 1: Update your .env file:
+--   - Comment out: DATABASE_URL=file:/home/z/my-project/db/custom.db
+--   - Uncomment and set: SUPABASE_DATABASE_URL=postgresql://postgres.terigclpzmwyqraplwmd:YOUR_PASSWORD@aws-0-us-east-1.pooler.supabase.com:6543/postgres
+--   - Set DATABASE_URL to the same SUPABASE_DATABASE_URL value
+--   - Or use: DATABASE_URL=$SUPABASE_DATABASE_URL
+--
+-- Step 2: Change prisma/schema.prisma:
+--   provider = "postgresql"  (instead of "sqlite")
+--   Add: relationMode = "prisma"  (recommended for Supabase)
+--
+-- Step 3: Run migration:
+--   npx prisma db push
+--   npx prisma generate
+--
+-- Step 4: Seed the database:
+--   bun run prisma/seed.ts
+--
+-- Step 5: Verify:
+--   bun run dev
+--
+-- ═══════════════════════════════════════════════════════════
+
+-- Enable UUID extension (if using cuid as text, this is optional)
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+-- The Prisma schema uses CUID strings as IDs, so no UUID migration needed.
+-- All tables will be created by `prisma db push` automatically.
