@@ -2471,3 +2471,20 @@ Stage Summary:
 - Notification badge counts in MobileNav are hardcoded
 - No file upload support
 - No PDF export for report cards
+---
+Task ID: 1
+Agent: Main Agent
+Task: Fix preview not showing issue
+
+Work Log:
+- Analyzed user's uploaded screenshot showing "refused to connect" error in preview
+- Found development server was not running on port 3000
+- Killed stale processes and restarted dev server
+- Verified server responds with HTTP 200 and renders Vidya Mandir School login page correctly
+- Confirmed all components load: LoginPage, AppShell, dashboards, etc.
+
+Stage Summary:
+- Dev server is now running on port 3000
+- Login page renders with gradient branding, email/password form, and 4 demo accounts
+- Preview should now work in the Preview Panel
+- All existing functionality preserved from previous session
