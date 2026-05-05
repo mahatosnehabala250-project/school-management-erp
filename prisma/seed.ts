@@ -72,12 +72,14 @@ async function seed() {
     { email: 'anita@mail.com', name: 'Anita Joshi', phone: '+91 87654 32103', occupation: 'Doctor', address: '90 Hill Road' },
   ];
   const pPass = await hashPassword('parent123');
+  const parentUsers: { user: any; profile: any }[] = [];
   const parents = await Promise.all(
-    parentData.map(p =>
-      db.user.create({ data: { email: p.email, name: p.name, phone: p.phone, password: pPass, role: 'PARENT' } }).then(u =>
-        db.parentProfile.create({ data: { userId: u.id, occupation: p.occupation, address: p.address } })
-      )
-    )
+    parentData.map(async p => {
+      const u = await db.user.create({ data: { email: p.email, name: p.name, phone: p.phone, password: pPass, role: 'PARENT' } });
+      const profile = await db.parentProfile.create({ data: { userId: u.id, occupation: p.occupation, address: p.address } });
+      parentUsers.push({ user: u, profile });
+      return profile;
+    })
   );
 
   // Students
@@ -496,9 +498,9 @@ async function seed() {
   await Promise.all([
     db.message.create({ data: { senderId: admin.id, receiverId: t1User.id, subject: 'Staff Meeting Reminder', content: 'Please attend the staff meeting scheduled for Monday at 3:00 PM in the conference room. Agenda: upcoming exam schedule and curriculum review.', priority: 'IMPORTANT' } }),
     db.message.create({ data: { senderId: t1User.id, receiverId: admin.id, subject: 'Re: Staff Meeting Reminder', content: 'Thank you for the reminder. I have prepared the Mathematics curriculum review document and will present it during the meeting.', priority: 'NORMAL' } }),
-    db.message.create({ data: { senderId: admin.id, receiverId: parents[0].id, subject: 'Fee Payment Confirmation', content: 'This is to confirm that we have received the tuition fee payment for Aarav Patel for the month of February. Receipt No: RCP4521. Amount: ₹6,000.', priority: 'NORMAL' } }),
-    db.message.create({ data: { senderId: t1User.id, receiverId: parents[0].id, subject: 'Aarav\'s Math Performance', content: 'Dear Parent, I wanted to inform you that Aarav has shown excellent improvement in Mathematics this term. His average score has increased from 72% to 88%. Keep up the good work!', priority: 'IMPORTANT' } }),
-    db.message.create({ data: { senderId: parents[0].id, receiverId: t1User.id, subject: 'Re: Aarav\'s Math Performance', content: 'Thank you so much for the update! We are very proud of Aarav. Could you recommend some additional practice material for the summer break?', priority: 'NORMAL' } }),
+    db.message.create({ data: { senderId: admin.id, receiverId: parentUsers[0].user.id, subject: 'Fee Payment Confirmation', content: 'This is to confirm that we have received the tuition fee payment for Aarav Patel for the month of February. Receipt No: RCP4521. Amount: ₹6,000.', priority: 'NORMAL' } }),
+    db.message.create({ data: { senderId: t1User.id, receiverId: parentUsers[0].user.id, subject: 'Aarav\'s Math Performance', content: 'Dear Parent, I wanted to inform you that Aarav has shown excellent improvement in Mathematics this term. His average score has increased from 72% to 88%. Keep up the good work!', priority: 'IMPORTANT' } }),
+    db.message.create({ data: { senderId: parentUsers[0].user.id, receiverId: t1User.id, subject: 'Re: Aarav\'s Math Performance', content: 'Thank you so much for the update! We are very proud of Aarav. Could you recommend some additional practice material for the summer break?', priority: 'NORMAL' } }),
     db.message.create({ data: { senderId: admin.id, content: 'Dear students and parents, please note that the school timings will change from next Monday. New timings: 8:00 AM to 2:30 PM. This is effective from April 1st.', priority: 'IMPORTANT', isBroadcast: true } }),
     db.message.create({ data: { senderId: admin.id, content: 'IMPORTANT: The annual science exhibition has been rescheduled to March 28th due to unavoidable circumstances. All participants are requested to prepare accordingly.', priority: 'URGENT', isBroadcast: true } }),
     db.message.create({ data: { senderId: t2User.id, receiverId: admin.id, subject: 'Leave Application', content: 'I would like to apply for a 2-day leave on March 20-21 for personal reasons. I have arranged for a substitute teacher to cover my classes.', priority: 'NORMAL' } }),

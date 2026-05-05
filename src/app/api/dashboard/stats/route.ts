@@ -106,21 +106,37 @@ export async function GET(request: Request) {
       const parent = await db.parentProfile.findUnique({ where: { userId: auth.userId } });
       if (!parent) return NextResponse.json({ message: 'Parent profile not found' }, { status: 404 });
 
-      const children = await db.studentProfile.findMany({
+      const childRecords = await db.studentProfile.findMany({
         where: { parentId: parent.id, isActive: true },
         include: { class: true, user: { select: { name: true, email: true } } },
       });
-      stats.children = children;
 
-      // Calculate attendance percentage for each child
-      for (const child of children) {
+      // Transform children to flat shape for frontend
+      const childrenPromises = childRecords.map(async (child) => {
         const total = await db.attendance.count({ where: { studentId: child.id } });
         const present = await db.attendance.count({ where: { studentId: child.id, status: 'PRESENT' } });
-        (child as any).attendancePercent = total > 0 ? Math.round((present / total) * 100) : 0;
-      }
+        const attendancePercent = total > 0 ? Math.round((present / total) * 100) : 0;
+
+        const fees = await db.feePayment.findMany({ where: { studentId: child.id } });
+        const totalFeeAmount = fees.reduce((sum, f) => sum + f.amount, 0);
+        const pendingFeeAmount = fees.filter(f => f.status === 'UNPAID').reduce((sum, f) => sum + f.amount, 0);
+        const feeStatus = pendingFeeAmount === 0 ? 'PAID' : (pendingFeeAmount < totalFeeAmount ? 'PARTIAL' : 'UNPAID');
+
+        return {
+          id: child.id,
+          name: child.user.name,
+          admissionNo: child.admissionNo,
+          className: `${child.class.name}-${child.class.section}`,
+          attendancePercent,
+          feeStatus,
+          pendingFeeAmount,
+          totalFeeAmount,
+        };
+      });
+      stats.children = await Promise.all(childrenPromises);
 
       // Fee status for children
-      const childIds = children.map(c => c.id);
+      const childIds = childRecords.map(c => c.id);
       const pendingFees = await db.feePayment.count({
         where: { studentId: { in: childIds }, status: 'UNPAID' },
       });

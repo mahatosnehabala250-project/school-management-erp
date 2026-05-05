@@ -1237,3 +1237,631 @@ Stage Summary:
 5. **Multi-language** — Hindi translation using i18n
 6. **API Rate Limiting** — Protect endpoints from abuse
 7. **Offline Support** — PWA with service worker
+---
+Task ID: 10
+Agent: MobileNav More Menu Agent
+Task: Add More overflow menu to MobileNav
+
+Work Log:
+- Read worklog.md, MobileNav.tsx, and Sidebar.tsx to understand current state
+- Analyzed existing MobileNav: had 4 displayed items + 1 More button using shadcn Sheet component
+- Changed `displayedItems` from `slice(0, 4)` to `slice(0, 5)` so More button is now 6th item
+- Replaced shadcn Sheet/SheetContent/SheetHeader/SheetTitle/SheetDescription with custom framer-motion slide-up panel
+- Added dark backdrop overlay with fade animation and click-to-dismiss
+- Built draggable panel with `drag="y"`, `dragElastic`, and `onDragEnd` handler (dismisses when dragged >100px or velocity >500px/s)
+- Added drag handle indicator bar at top (rounded, centered, with cursor-grab)
+- Added panel header with GraduationCap icon, "More Options" title, item count subtitle, and X close button
+- Created section-specific color system (`sectionColors` map) with gradient backgrounds, icon containers, and borders per section:
+  - Academic: amber tones
+  - Communication: emerald/teal tones
+  - Reports: teal/cyan tones
+  - Account: gray/slate tones
+- Added section headers with colored icons and item count badges
+- Section items rendered as cards with gradient backgrounds, dividers, hover states
+- Active item highlighted with emerald left accent bar (animated with layoutId), green icon container, bold text, and dot indicator
+- Inactive items show right-chevron navigation hint
+- Each item icon rendered in rounded-xl container with section-appropriate colors
+- Staggered entrance animations for sections (0.07s delay) and items within (0.04s delay)
+- Badge counts preserved from API with red gradient badges
+- Close button with whileTap scale animation
+- Added `isMoreActive` detection: More button shows active state when any hidden item is active
+- More button icon changed from MoreHorizontal to GripHorizontal (more intuitive for "grab to expand")
+- More button has amber/orange active pill when hidden item is active (vs emerald for main items)
+- All items navigate correctly and close panel on tap
+- Full dark mode support throughout panel (dark:bg-gray-900, dark:text variants, dark borders)
+- Emerald/teal/amber color palette maintained consistently
+- Removed unused Sheet imports, added new icons (GripHorizontal, X) and PanInfo type
+- Kept Separator import for potential future use
+- iOS safe area padding preserved at bottom of nav bar
+- Removed unused `UserRole` import (was unused in the code)
+
+Stage Summary:
+- MobileNav now displays 5 primary items + More button (6th position)
+- Custom framer-motion slide-up panel replaces shadcn Sheet with richer UX
+- Drag-to-dismiss gesture support with configurable thresholds
+- Section-grouped navigation items with color-coded headers and cards
+- Active state detection and visual feedback on More button
+- Full dark mode support with emerald/teal/amber color palette
+- 0 ESLint errors, 0 TypeScript errors on component
+- All 19 nav items accessible: 5 in bottom bar + remaining in More panel
+
+---
+Task ID: 9
+Agent: Events Page Styling Agent
+Task: Polish Events page styling
+
+Work Log:
+- Read worklog.md to understand project status (9 previous tasks, 44+ components, full ERP system)
+- Read existing EventsPage.tsx — had basic structure with filter pills, expandable cards, but lacked polish
+- Read events API at /api/events/route.ts — GET with type/status filters, POST for admin create
+- Read SchoolEvent Prisma model — id, title, description, eventDate, eventType, venue, organizer, status, images, highlights, timestamps
+- Read seed data — 6 school events across all 5 types (Celebration, Sports, Academic, Cultural, Field Trip)
+
+## Changes Made to EventsPage.tsx
+
+### Event Type Color Mapping (corrected to spec)
+- CELEBRATION → emerald gradient (was rose), emoji 🎉
+- SPORTS → amber gradient (was emerald), emoji ⚽ (was 🏆)
+- ACADEMIC → teal gradient (kept, removed cyan), emoji 📚 (was 🔬)
+- CULTURAL → violet gradient (kept, removed purple), emoji 🎭
+- FIELD_TRIP → rose gradient (was amber), emoji 🚌
+
+### Status Badge Colors (corrected to spec)
+- UPCOMING → emerald (was amber)
+- ONGOING → amber
+- COMPLETED → gray
+- CANCELLED → red
+
+### Visual Enhancements
+- Gradient header on each card: 112px tall gradient-to-br with decorative floating circles
+- Glassmorphism type/status badges overlaid on gradient header (backdrop-blur-sm, white/20 bg)
+- Large emoji watermark in bottom-right of header (30% opacity, scales to 50% on hover)
+- Date + relative date display in header (e.g. "20 Mar 2025" + "In 5 days")
+- Card hover: y:-3 lift with shadow-md transition, title color shift
+
+### Search & Filter
+- Added full-width search bar with Search icon, X clear button, rounded-xl styling
+- Client-side search across title, venue, organizer, description, eventType (useMemo optimized)
+- Collapsible filter section with animated chevron toggle
+- Active filter count badge on filter toggle button (rose-500 dot)
+- "Clear all" button when any filter is active
+- Results count display ("Showing X events for query")
+
+### Stats Bar
+- Gradient overlay on each stat card (10% opacity color-matched)
+- Spring entrance animation on header icon (scale 0→1, rotate -180→0)
+- Hover lift on stat cards (y:-2)
+
+### Empty State
+- Animated floating emojis (🎉📅⭐) with infinite oscillation
+- Nested circle illustration (outer gray → inner color-matched → icon)
+- Context-aware messaging (filter active vs no events at all)
+- "Clear Filters" button when filters cause empty state
+
+### Highlights Section
+- Border-t separator between description and highlights
+- Star icon + "Highlights" header with amber color
+- Staggered entrance animation per highlight item (50ms delay)
+- Emerald CheckCircle icons per highlight
+
+### Animations
+- framer-motion stagger container (0.08s) for stats and cards
+- fadeInUp variant for page header and stats
+- scaleIn variant for event cards
+- AnimatePresence for card enter/exit and filter section collapse
+- whileHover/whileTap micro-interactions on all interactive elements
+- Animated chevron rotation on expand/collapse and filter toggle
+
+### Dark Mode
+- Full dark: variants on all text, borders, backgrounds, inputs, dialog
+- Glassmorphism badges adapt with dark bg transparency
+- Search bar with dark:bg-gray-800/50 styling
+
+### Responsive
+- Grid: 1 col mobile → 2 cols md → 3 cols lg for event cards
+- Stats: 2 cols mobile → 4 cols md
+- Page header: column mobile → row sm
+
+### Dialog (Create Event)
+- Updated to rose→violet gradient (matching header icon)
+- Themed inputs with bg-gray-50 dark:bg-gray-800 and emerald focus ring
+- Updated type selector emojis to match new config
+
+Stage Summary:
+- EventsPage completely redesigned with production-quality styling
+- Color-coded event type system: CELEBRATION=emerald, SPORTS=amber, ACADEMIC=teal, CULTURAL=violet, FIELD_TRIP=rose
+- Status badges: UPCOMING=emerald, ONGOING=amber, COMPLETED=gray, CANCELLED=red
+- 112px gradient card headers with glassmorphism overlays and decorative elements
+- Search + collapsible filter section with active count badge
+- Animated empty state with floating emoji illustration
+- Highlights section with staggered entrance and border separator
+- 0 ESLint errors, 0 TypeScript errors
+- Full dark mode support, responsive 1/2/3 column grid
+- No API changes, no new routes created
+---
+Task ID: 8
+Agent: Chat Page Styling Agent
+Task: Polish Chat/Messages page styling
+
+Work Log:
+- Read existing ChatPage.tsx (971 lines), messages API route, Prisma schema
+- Complete rewrite of ChatPage.tsx with enhanced visual design and UX
+
+## A. Visual Design Enhancements
+
+### Header
+- Enlarged icon container (h-11 w-11) with shadow-lg shadow-emerald-500/25
+- Added urgent badge (red gradient) alongside unread badge
+- Enhanced subtitle with dynamic unread count display ("X messages · Y unread")
+- Spring-animated compose button with hover shadow transition
+
+### Priority Filter System
+- Added 5 filter pill tabs: All, Unread, Urgent, Important, Normal
+- Each filter shows icon + label + count badge
+- Active state with matching priority color (rose/red/amber/gray/emerald)
+- Filters are composable with search query
+- "Clear filters" button in empty state when filters are active
+
+### Enhanced Search
+- Added focus ring emerald highlight on search input
+- Animated clear button (spring scale-in)
+- Combined with priority filter for compound search
+
+## B. Message Bubbles & Conversation View
+
+### Improved Bubbles
+- Added priority border indicators (border-l-3px) on URGENT/IMPORTANT messages
+- Own messages: gradient emerald→teal with shadow-lg and shadow-emerald-500/20
+- Received messages: subtle border and background with dark mode support
+- whileHover micro-animation (y: -1 lift)
+- Message count indicator on reply input
+
+### Read/Unread Status
+- Check/CheckCheck icons (Lucide) on sent messages for delivery status
+- Animated green left accent bar on unread inbox items
+- Pulsing rose dot on unread message avatars
+- Bold "New" badge on unread items in inbox
+
+### Date Separators
+- New DateSeparator component with gradient dividers
+- Shows "Today", "Yesterday", or full date
+- Animated entrance with opacity + y transition
+
+### Conversation Header
+- Animated online status dot (pulsing emerald)
+- Subject displayed as pill badge with Sparkles icon
+- Gradient background strip
+
+## C. Empty States
+
+### Empty Inbox Illustration
+- Animated dashed border rings (30s and 20s rotation cycles)
+- Inner circle with Mail icon, spring entrance
+- Badge icon with spring delay
+- Context-aware messaging: "No matches found" vs "No messages yet"
+- "Clear filters" or "Compose" action button based on context
+
+### Empty Conversation Illustration
+- Decorative floating dots in 4 colors (emerald/teal/amber/violet) with breathing animation
+- Main circle with MessageSquare icon
+- Floating Send button with breathing scale
+- "New Conversation" button with gradient styling
+
+## D. Animations & Micro-interactions
+
+### New Animation Variants
+- fadeInUp: spring-based (stiffness: 300, damping: 24) 
+- staggerContainer: 0.06s stagger between children
+- messageBubble: spring (stiffness: 420, damping: 26) for conversation messages
+- slideInLeft / slideInRight: for inbox/conversation panel entrance
+- DateSeparator: opacity + y animation
+
+### Micro-interactions
+- Unread dot pulsing animation (scale 1 → 1.2 → 1, 2s cycle)
+- Online status dot breathing animation
+- Avatar scale entrance in conversation messages
+- Compose button whileHover scale 1.03 + whileTap 0.97
+- Reply send button: dynamic gradient (active gray vs emerald)
+- Filter pills: whileTap scale 0.95
+
+## E. Compose Dialog Enhancements
+- Gradient header strip (emerald→teal)
+- Broadcast toggle icon changes (Users ↔ Megaphone) with color
+- Animated recipient section (AnimatePresence for collapse/expand)
+- Priority selector buttons now show priority icons (AlertTriangle, AlertCircle, Info)
+- Gradient send button (emerald when valid, gray when disabled)
+
+## F. Dark Mode Support
+- Full dark: variants across all new elements
+- Inbox panel: dark:bg-gray-950/50
+- Main content: dark:bg-gray-950
+- Search input: dark:bg-gray-800/80, dark:focus:border-emerald-600
+- Filter pills: dark mode active/inactive states
+- Conversation bubbles: dark:bg-gray-800 for received
+- Reply box: gradient-to-t dark background
+- All badges: dark:bg-*-900/40 dark:text-*-300 variants
+
+## G. Responsive Design
+- Filter pills: overflow-x-auto with no-scrollbar
+- Priority badges hidden on small screens (subject in header hidden sm:flex)
+- Mobile conversation back button: md:hidden
+- Reply box: max-w-2xl mx-auto for large screens
+- Message max-width: 75% mobile, 65% desktop
+
+## H. Inbox Footer Stats
+- New footer bar showing conversation count + unread indicator
+- Subtle background tint (bg-gray-50/80 dark:bg-gray-900/80)
+
+## I. Loading State
+- Animated skeleton items with staggered delay (0.06s per item)
+- Each skeleton has avatar, title, subtitle, tags
+- Smooth entrance from left
+
+Stage Summary:
+- Complete ChatPage rewrite with production-quality visual design
+- Priority filter system (5 filter tabs with counts)
+- Enhanced message bubbles with priority border indicators
+- Read/unread status with Check/CheckCheck icons and accent bars
+- Date separators in conversation view
+- Rich empty state illustrations with animated decorative elements
+- Spring-based framer-motion animations throughout
+- Full dark mode support on all new elements
+- Responsive design with mobile-first approach
+- Compose dialog enhanced with gradient header, animated sections, priority icons
+- 0 ESLint errors, build passes cleanly
+- No API changes, no new routes
+- Color palette: emerald/teal/amber/violet/rose (no blue/indigo)
+
+---
+Task ID: 12
+Agent: Notification Templates Agent
+Task: Build Notification Templates Management page
+
+Work Log:
+- Read worklog.md to understand project status (19 DB models, 27+ API endpoints, 43+ components)
+- Verified NotificationTemplate model exists in Prisma schema (id, name, type, subject, body, variables, isActive, category)
+- Found existing API route at /api/notification-templates/route.ts with GET and POST methods
+- Found existing NotificationTemplates.tsx component already imported in AppShell.tsx and registered in Sidebar.tsx
+- Found that sidebar already has "Templates" nav item (FileText icon, ADMIN only) under communication section
+
+## A. API Enhancement (src/app/api/notification-templates/route.ts)
+- Added PUT method: Update template by ID (admin only) — validates type/category, auto-extracts variables from body if not provided
+- Added DELETE method: Delete template by ID (admin only) — checks existence before deleting
+- Both methods follow existing patterns (getUserFromRequest auth, PrismaClient instance, try/catch/finally with disconnect)
+
+## B. NotificationTemplates.tsx Component Enhancement
+- Added full edit support: handleSave now uses PUT for existing templates, POST for new
+- Added delete functionality: AlertDialog confirmation dialog with loading state
+- Added toggle active/inactive: Power/PowerOff button per card, calls PUT with isActive
+- Added copy template: Creates duplicate as "Name (Copy)" with isActive=false
+- Added template preview dialog: Shows type/category badges, subject (highlighted), body (with variable highlighting), variables list, created/updated dates
+- Added variable suggestions by category: Suggested variables (e.g., FEE→studentName, amount, dueDate; EXAM→examName, subject, grade) with click-to-insert
+- Used variables already in body shown as "used" with checkmark
+- Added stats bar: Total, Active, Inactive counts
+- Added top accent line on cards (emerald gradient for active, gray for inactive)
+- Added tooltip labels on all action buttons (Edit, Preview, Deactivate/Activate, Copy, Delete)
+- Added success toast notifications (auto-dismiss after 2.5s)
+- Added PUSH to type filter pills
+- Full dark mode support throughout
+- Uses apiFetch, apiPut, apiDelete from @/lib/api
+- Uses useCallback for fetchTemplates, showToast, resetForm to avoid unnecessary re-renders
+- All animations with framer-motion (fadeInUp, AnimatePresence, whileTap)
+
+## C. Integration Verification
+- AppShell.tsx: Already has `import NotificationTemplates from '@/components/settings/NotificationTemplates'` and `if (currentView === 'notification-templates') return <NotificationTemplates />;`
+- Sidebar.tsx: Already has `{ id: 'notification-templates', label: 'Templates', icon: FileText, roles: ['ADMIN'], section: 'communication' }`
+
+Stage Summary:
+- API route enhanced with PUT and DELETE methods for full CRUD
+- NotificationTemplates component fully built with edit, delete, copy, toggle, preview, variable suggestions
+- Stats bar showing total/active/inactive counts
+- Category-filtered variable suggestions with click-to-insert
+- Toast notifications for user feedback
+- Full dark mode support
+- 0 ESLint errors
+- No new files created (enhanced existing ones)
+
+---
+Task ID: 11
+Agent: Transport & Library Polish Agent
+Task: Polish Transport and Library pages with enhanced styling
+
+Work Log:
+
+## A. Transport Page (TransportPage.tsx) — Complete Rewrite
+
+### Vehicle Type Color System
+- Created `vehicleColors` map with per-type gradients (BUS=emerald, VAN=amber, AUTO=teal)
+- Each vehicle type has: bg, gradient, light, text, badge, ring, shadow, avatar, darkLight colors
+- Route cards now use vehicle-type-based colors instead of index-based cycling
+
+### SVG Capacity Arc Component
+- Built custom `CapacityArc` SVG component with animated stroke-dashoffset
+- Color thresholds: green <70%, amber 70-90%, red >90%
+- Animated percentage text with scale entrance
+- Companion linear progress bar below the arc for additional visual feedback
+- Capacity status badge: Available/Moderate/Critical
+
+### Driver Card Component
+- Extracted `DriverCard` as reusable component with initials avatar (amber/orange gradient)
+- Clickable phone button with teal styling, responsive text (full number on sm+, "Call" on mobile)
+- "Driver" role indicator with User icon
+
+### Student Avatar Component
+- Extracted `StudentAvatar` with gradient background matching vehicle type
+- 2-letter initials in rounded-full with shadow
+
+### Enhanced Route Cards (Admin/Teacher View)
+- Vehicle type gradient header (h-24) with emoji, type badge, bus number overlay
+- Decorative circles on gradient header for depth
+- Driver card with initials avatar and phone call button
+- Dual capacity visualization: SVG arc + linear bar + status badge
+- Improved student list with border cards, pickup point display, staggered entry animations
+
+### Vehicle Type Stats Bar
+- 4 stat cards: Buses (🚌), Vans (🚐), Autos (🛺), Utilization (Gauge icon)
+- Staggered entrance animations with spring physics
+
+### Enhanced Search
+- Rounded-xl search input with emerald focus ring
+- Searches by route name, bus number, AND driver name
+- Animated clear button
+
+### Parent/Student View Enhancement
+- Gradient header card with route name, vehicle type badge, bus number
+- Driver card with clickable phone
+- Pickup/drop with labeled sections and uppercase tracking headers
+- Student avatar for parent view
+- Fee display in gradient emerald container
+
+### Enhanced Empty States
+- 3-layer concentric circle illustration with pulse animation
+- Contextual messaging with CTA button for admin (Add First Route)
+- Animated entrance with fadeInUp
+
+### Animations
+- `containerVariants` with staggerChildren: 0.08s for route grid
+- `itemVariants` with spring stiffness: 300, damping: 24
+- AnimatePresence for student list expand/collapse
+- whileHover scale on phone buttons and stat cards
+
+### Dark Mode
+- All elements have proper dark: variants
+- Gradient headers, cards, badges, borders, text colors
+
+## B. Library Page (LibraryPage.tsx) — Complete Rewrite
+
+### Enhanced Category Config
+- Expanded `categoryConfig` with: bg, gradient, badge, light, darkLight, icon, label, ring, bar, barBg per category
+- 5 categories: FICTION (violet), NON_FICTION (teal), REFERENCE (amber), TEXTBOOK (emerald), MAGAZINE (rose)
+
+### Summary Stats Bar
+- 4 stat cards: Total Books (emerald), Issued (violet), Overdue (amber), Available (teal)
+- Staggered entrance animations
+- Calculated from real data (totalAvailable, totalCopies, activeMyBooks, overdueCount)
+
+### Enhanced Book Cards
+- Taller gradient covers (h-40) with decorative circles for depth
+- Category label overlay at bottom
+- Availability badge: green "X left" for in-stock, amber "X left" for low-stock, pulsing red "Unavailable" for none
+- Hover effect: title color transitions to emerald, card shadow grows
+- Publisher metadata with Hash icon
+
+### Availability Bar Component
+- Custom `AvailabilityBar` with icon + text + percentage display
+- Color-coded: green for available, amber for low stock (≤30%), red for empty
+- Animated progress bar with appropriate gradient fill
+
+### Enhanced Category Filter Pills
+- whileHover scale: 1.03, whileTap scale: 0.97 interactions
+- Book count per category shown in pill
+- "📖 All" with book count
+- Active state with shadow-sm
+- Scrollable container with hidden scrollbar
+
+### My Books Tab Enhancements
+- Book icon with category gradient, hover rotate effect
+- Overdue: ring-2 red border + red gradient strip at top
+- Pulsing "Overdue" badge (scale animation repeat)
+- "Due in X days" amber warning badge with AlertTriangle icon
+- "X days overdue" red badge
+- Fine display in styled red container with IndianRupee icon
+- Fine breakdown: "X days × ₹5/day penalty"
+
+### Issued Tab Enhancements
+- Student avatar with violet initials in rounded bg
+- Student info (name, roll number, class) in gray background pill
+- Fine calculation in return confirmation dialog
+- Gradient book cover preview in dialogs
+
+### Enhanced Search
+- Rounded-xl input with emerald focus ring
+- Animated clear button
+
+### Enhanced Empty States
+- 3-layer concentric circle with pulse
+- Violet/purple gradient icon for catalog empty
+- Teal/emerald gradient icon for my books empty
+- Contextual messaging based on active tab and user role
+
+### Animations
+- `containerVariants` with staggerChildren: 0.06s
+- `itemVariants` with spring physics
+- whileHover scale on buttons, book icons
+- AnimatePresence for fine display sections
+- Pulsing badges for overdue/unavailable states
+
+### Dark Mode
+- All elements have proper dark: variants
+- Book covers, cards, badges, borders, text, fine displays
+
+## C. Technical Details
+- Both components use 'use client' directive
+- Both use shadcn/ui components (Card, Button, Badge, Input, Label, Tabs, Skeleton, Dialog, Select)
+- Both use framer-motion for all animations
+- Color palette: emerald/teal/amber/violet/rose (NO blue/indigo)
+- 0 ESLint errors verified
+- No API routes modified — purely frontend polish
+- All Lucide icons used (no emoji-only buttons except for category indicators)
+- Responsive design: mobile-first with sm/md/lg/xl breakpoints
+
+## D. Files Modified
+1. `src/components/transport/TransportPage.tsx` — Complete rewrite with enhanced styling
+2. `src/components/library/LibraryPage.tsx` — Complete rewrite with enhanced styling
+
+Stage Summary:
+- Transport page: vehicle-type-based color system, SVG capacity arc, driver cards with phone, student avatars, stats bar, enhanced search/empty states, comprehensive dark mode
+- Library page: summary stats bar, enhanced book cards with decorative gradients, availability bar component, category pills with counts, enhanced My Books/Issued tabs, overdue highlighting with ring + strip, fine calculation breakdown, comprehensive dark mode
+- 0 ESLint errors verified
+- No API routes modified
+- All animations use framer-motion with spring physics
+- Color palette maintained: emerald/teal/amber/violet/rose
+
+---
+Task ID: 13
+Agent: Main Agent (Bug Fix + Feature Development Round)
+Task: Fix login credentials bug, ParentDashboard crash, polish pages, add features
+
+Work Log:
+
+## A. Critical Bug Fixes
+
+### 1. Login Demo Account Password Bug (LoginPage.tsx)
+- **Root Cause**: All 4 demo account buttons (Admin, Teacher, Parent, Student) hardcoded `setPassword('admin123')` — clicking Teacher/Parent/Student would always set the wrong password
+- **Fix**: Added `password` field to each demo account object with correct passwords (admin123, teacher123, parent123, student123), changed onClick to use `demo.password`
+- **Verified**: All 4 login roles tested and working via agent-browser
+
+### 2. ParentDashboard Runtime Crash (ParentDashboard.tsx + API)
+- **Root Cause**: API returned raw Prisma objects where `child.name` was undefined — name was nested at `child.user.name`
+- **Fix 1 (API)**: Rewrote parent children query to transform flat shape with all required fields (name, admissionNo, className, attendancePercent, feeStatus, pendingFeeAmount, totalFeeAmount)
+- **Fix 2 (Component)**: Added null safety to `getInitials`: `(name || '?').split(' ').filter(Boolean)...`
+- **Verified**: Parent dashboard loads correctly for suresh@mail.com with 2 children
+
+### 3. Seed Data Foreign Key Error (seed.ts)
+- **Root Cause**: Message model requires User ID for senderId/receiverId, but `parents[0].id` was a ParentProfile ID
+- **Fix**: Restructured parent creation to store both User and Profile objects in `parentUsers` array, used `parentUsers[0].user.id` for message references
+- **Verified**: Seed completes successfully with all data
+
+## B. Page Styling Enhancements (via subagents)
+
+### Chat/Messages Page (ChatPage.tsx)
+- Complete rewrite with priority filter system (All/Unread/Urgent/Important/Normal)
+- Message bubbles with priority border indicators and spring animations
+- Read/unread status with delivery icons and pulsing badges
+- Date separators with gradient dividers
+- Compose dialog with recipient selector and priority icons
+- Enhanced empty states with floating decorative elements
+- Full dark mode support
+
+### Events Page (EventsPage.tsx)
+- Event type color mapping: CELEBRATION=emerald, SPORTS=amber, ACADEMIC=teal, CULTURAL=violet, FIELD_TRIP=rose
+- 112px gradient card headers with decorative elements
+- Status badges: UPCOMING=emerald, ONGOING=amber, COMPLETED=gray, CANCELLED=red
+- Search and filter system with collapsible panel
+- Highlights section with staggered animations
+- Responsive grid: 1→2→3 columns
+
+### MobileNav More Menu (MobileNav.tsx)
+- Added 6th "More options" button with GripHorizontal icon
+- Custom framer-motion slide-up panel with drag-to-dismiss
+- Section-grouped items: Academic, Communication, Reports, Account
+- Active item highlighting with emerald accent bar
+- Full dark mode support
+- Badge counts preserved from API
+
+### Transport Page (TransportPage.tsx)
+- SVG capacity arc with color thresholds (green/amber/red)
+- Driver info cards with clickable phone buttons
+- Student avatars with initials on vehicle-type gradient backgrounds
+- Stats bar with fleet utilization
+- Search and empty state enhancements
+
+### Library Page (LibraryPage.tsx)
+- Enhanced book cards with category gradient covers and decorative circles
+- Category emojis: 📖 Fiction, 📚 Non-Fiction, 📋 Reference, 📗 Textbook, 📰 Magazine
+- Availability bar component with animated progress
+- Summary stats: Total Books, Issued, Overdue, Available
+- My Books tab with overdue highlighting and fine breakdown
+
+### Notification Templates Page (NotificationTemplates.tsx)
+- Added PUT and DELETE to API route
+- Edit, delete, copy, toggle active/inactive functionality
+- Template preview with variable highlighting
+- Variable suggestions by category (FEE, ATTENDANCE, EXAM, etc.)
+- Stats bar, search, category/type filter pills
+- Success toast notifications
+
+## C. QA Testing (agent-browser)
+- ✅ Admin login: admin@school.com / admin123
+- ✅ Teacher login: priya@school.com / teacher123
+- ✅ Parent login: suresh@mail.com / parent123
+- ✅ Student login: adm001@school.com / student123
+- ✅ Events page: Cards rendering with type filters and search
+- ✅ Messages page: Filter pills, message list, compose dialog
+- ✅ MobileNav More menu: Slide-up panel with all navigation items
+- ✅ Transport page: Route cards with capacity arcs and driver info
+- ✅ Library page: Book catalog with category filters and availability bars
+- ✅ Templates page: Template list with category filters and CRUD actions
+- Screenshots saved: qa-student-dashboard.png, qa-events-page.png, qa-messages-page.png, qa-mobile-more-menu.png, qa-transport-page.png, qa-library-page.png, qa-templates-page.png
+
+Stage Summary:
+- 3 critical bugs fixed (demo password, ParentDashboard crash, seed FK error)
+- 7 pages polished with enhanced styling and animations
+- 1 new feature (MobileNav More menu)
+- 2 pages enhanced with CRUD functionality (Templates)
+- 0 ESLint errors, 0 TypeScript errors
+- All 4 user roles verified working
+- Total system: 23+ Prisma models, 30+ API endpoints, 50+ React components
+
+---
+## Current Project Status Assessment (Round 5)
+
+### System Health: ✅ STABLE
+- All API endpoints returning 200
+- All 4 user roles tested and working
+- 0 ESLint errors, 0 runtime errors
+- Dev server compiling cleanly
+
+### Login Credentials:
+- Admin: admin@school.com / admin123
+- Teacher: priya@school.com / teacher123 (also amit@school.com / teacher123)
+- Parent: suresh@mail.com / parent123 (also meena@mail.com, vikram@mail.com, anita@mail.com)
+- Student: adm001@school.com / student123 (also adm002-008@school.com)
+
+### Completed Features (All Phases):
+- ✅ Authentication & RBAC (4 roles)
+- ✅ 4 Role-based Dashboards (Admin, Teacher, Parent, Student)
+- ✅ Student Management (list, profile, admission)
+- ✅ Attendance Module (marking, history, summary)
+- ✅ Examination Module (exam list, mark entry, report card)
+- ✅ Fee Management (donut chart, payments, structures)
+- ✅ Notice Board (CRUD, priority filtering, search)
+- ✅ Homework Module (create/view)
+- ✅ Timetable Module (weekly grid, day-by-day)
+- ✅ Academic Calendar (monthly grid, events)
+- ✅ Leave Request System (request, approve/reject)
+- ✅ Teacher/Staff Management (admin directory)
+- ✅ Transport Management (routes, assignments, capacity)
+- ✅ Library Management (catalog, issue, return, fines)
+- ✅ Messages/Chat (inbox, compose, priority filters)
+- ✅ School Events (gallery, highlights, filters)
+- ✅ Notification Templates (CRUD, variable suggestions)
+- ✅ Profile/Settings Page
+- ✅ Dark Mode (next-themes)
+- ✅ Notification Center (bell with badge)
+- ✅ Settings Page (theme, font, language)
+- ✅ MobileNav More Menu (overflow navigation)
+
+### Unresolved Issues:
+- No file upload support
+- No print/PDF export for report cards
+- No real-time WebSocket notifications
+- Language settings is display-only
+- MobileNav badges partially hardcoded
+
+### Next Phase Recommendations:
+1. Report Card PDF Export
+2. Real-time notifications (WebSocket)
+3. File upload for documents/photos
+4. Analytics dashboard enhancements
+5. Data export (CSV/Excel)

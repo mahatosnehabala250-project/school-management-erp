@@ -116,7 +116,7 @@ export default function ParentDashboard() {
     return 'Needs attention';
   };
 
-  const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  const getInitials = (name?: string) => (name || '?').split(' ').filter(Boolean).map(n => n[0]).join('').toUpperCase().slice(0, 2);
 
   const priorityColor = (p: string) => {
     switch (p) {

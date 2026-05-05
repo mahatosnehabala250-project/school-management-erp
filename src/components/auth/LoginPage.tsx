@@ -420,10 +420,10 @@ export default function LoginPage() {
               <p className="text-xs text-center text-gray-400 dark:text-gray-500 mb-3 font-medium tracking-wide uppercase">Demo Accounts</p>
               <div className="grid grid-cols-2 gap-2">
                 {[
-                  { role: 'Admin', email: 'admin@school.com', color: 'from-emerald-50 to-emerald-100/50 dark:from-emerald-950/30 dark:to-emerald-900/20 border-emerald-200/60 dark:border-emerald-800/40 hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/30' },
-                  { role: 'Teacher', email: 'priya@school.com', color: 'from-amber-50 to-amber-100/50 dark:from-amber-950/30 dark:to-amber-900/20 border-amber-200/60 dark:border-amber-800/40 hover:border-amber-300 dark:hover:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/30' },
-                  { role: 'Parent', email: 'suresh@mail.com', color: 'from-teal-50 to-teal-100/50 dark:from-teal-950/30 dark:to-teal-900/20 border-teal-200/60 dark:border-teal-800/40 hover:border-teal-300 dark:hover:border-teal-700 hover:bg-teal-50 dark:hover:bg-teal-900/30' },
-                  { role: 'Student', email: 'adm001@school.com', color: 'from-violet-50 to-violet-100/50 dark:from-violet-950/30 dark:to-violet-900/20 border-violet-200/60 dark:border-violet-800/40 hover:border-violet-300 dark:hover:border-violet-700 hover:bg-violet-50 dark:hover:bg-violet-900/30' },
+                  { role: 'Admin', email: 'admin@school.com', password: 'admin123', color: 'from-emerald-50 to-emerald-100/50 dark:from-emerald-950/30 dark:to-emerald-900/20 border-emerald-200/60 dark:border-emerald-800/40 hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/30' },
+                  { role: 'Teacher', email: 'priya@school.com', password: 'teacher123', color: 'from-amber-50 to-amber-100/50 dark:from-amber-950/30 dark:to-amber-900/20 border-amber-200/60 dark:border-amber-800/40 hover:border-amber-300 dark:hover:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/30' },
+                  { role: 'Parent', email: 'suresh@mail.com', password: 'parent123', color: 'from-teal-50 to-teal-100/50 dark:from-teal-950/30 dark:to-teal-900/20 border-teal-200/60 dark:border-teal-800/40 hover:border-teal-300 dark:hover:border-teal-700 hover:bg-teal-50 dark:hover:bg-teal-900/30' },
+                  { role: 'Student', email: 'adm001@school.com', password: 'student123', color: 'from-violet-50 to-violet-100/50 dark:from-violet-950/30 dark:to-violet-900/20 border-violet-200/60 dark:border-violet-800/40 hover:border-violet-300 dark:hover:border-violet-700 hover:bg-violet-50 dark:hover:bg-violet-900/30' },
                 ].map((demo, idx) => (
                   <motion.div
                     key={demo.role}
@@ -431,7 +431,7 @@ export default function LoginPage() {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.3, delay: 0.7 + idx * 0.08 }}
                     className={`rounded-xl bg-gradient-to-br ${demo.color} p-2.5 border cursor-pointer transition-all duration-200`}
-                    onClick={() => { setEmail(demo.email); setPassword('admin123'); }}
+                    onClick={() => { setEmail(demo.email); setPassword(demo.password); }}
                   >
                     <p className="font-semibold text-gray-800 dark:text-gray-200 text-xs">{demo.role}</p>
                     <p className="mt-0.5 truncate text-[11px] text-gray-500 dark:text-gray-400">{demo.email}</p>
