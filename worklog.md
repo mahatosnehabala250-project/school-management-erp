@@ -1929,3 +1929,117 @@ Stage Summary:
 - 0 ESLint errors
 - API endpoint `/api/fees/pay` already existed and works correctly
 - Files changed: 3 (MarkPaidDialog, PaymentSuccessDialog, FeePaymentList)
+
+---
+Task ID: 8
+Agent: Security Fix Agent (RBAC Audit)
+Task: Fix 6 API route authorization vulnerabilities identified in RBAC security audit
+
+Work Log:
+
+## A. Vulnerabilities Fixed (6 API routes)
+
+### 1. `/api/users` GET — Restrict to ADMIN only
+- **Issue**: Any authenticated user (TEACHER, PARENT, STUDENT) could list all active users
+- **Fix**: Added `if (auth.role !== 'ADMIN') return 403` after auth check
+- **File**: `src/app/api/users/route.ts`
+
+### 2. `/api/fees/stats` GET — Role-based fee stats filtering
+- **Issue**: Returned global school-wide fee totals to any authenticated role, exposing other students' financial data
+- **Fix**: Implemented 4-tier role-based filtering:
+  - ADMIN: sees all global school-wide stats (unchanged behavior)
+  - TEACHER: returns 403 (no fee access)
+  - PARENT: sees only their children's fee totals (queries `studentId: { in: childIds }`)
+  - STUDENT: sees only their own fee totals (queries `studentId: student.id`)
+- Added user lookup (`db.user.findUnique`) for role verification
+- **File**: `src/app/api/fees/stats/route.ts`
+
+### 3. `/api/fees/structures` GET — Auth + ADMIN only
+- **Issue**: No auth check at all; GET function signature was `GET()` without `request` parameter (used `request as any` inside)
+- **Fix**: 
+  - Fixed function signature to `GET(request: Request)` (removed `as any` hack)
+  - Added auth check and ADMIN-only role gate
+- **File**: `src/app/api/fees/structures/route.ts`
+
+### 4. `/api/classes` GET — Auth required (all roles)
+- **Issue**: No auth check; class list publicly accessible
+- **Fix**: Added `getUserFromRequest` helper and auth check. All authenticated roles can view (needed for dropdowns).
+- **File**: `src/app/api/classes/route.ts`
+
+### 5. `/api/classes/[id]/subjects` GET — Auth required (all roles)
+- **Issue**: No auth check; class subjects publicly accessible
+- **Fix**: Added `getUserFromRequest` helper and auth check. Changed `_request` to `request` to pass to auth helper.
+- **File**: `src/app/api/classes/[id]/subjects/route.ts`
+
+### 6. `/api/` GET — Auth for consistency
+- **Issue**: Root endpoint had no auth check
+- **Fix**: Added `getUserFromRequest` helper and auth check for consistency.
+- **File**: `src/app/api/route.ts`
+
+## B. Auth Pattern Used
+All fixes follow the established pattern from `dashboard/stats/route.ts`:
+```typescript
+function getUserFromRequest(request: Request) {
+  const authHeader = request.headers.get('Authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  try {
+    const decoded = Buffer.from(authHeader.split(' ')[1], 'base64').toString('utf-8');
+    const [userId, role] = decoded.split(':');
+    return { userId, role };
+  } catch { return null; }
+}
+```
+
+## C. Verification
+- `bun run lint` — 0 ESLint errors
+- Dev server compiling cleanly with no errors
+
+Stage Summary:
+- 6 API route authorization vulnerabilities fixed
+- Fee stats now properly scoped by role (ADMIN=all, PARENT=children, STUDENT=self, TEACHER=denied)
+- User listing restricted to ADMIN only
+- Fee structures restricted to ADMIN only
+- Classes and class subjects require authentication (all roles)
+- Root endpoint requires authentication
+- 0 ESLint errors, dev server clean
+
+---
+Task ID: 9
+Agent: Main Agent
+Task: RBAC Security Audit + Access Level Verification for all 4 roles
+
+Work Log:
+- Restarted dev server (was not running)
+- Comprehensive RBAC audit of all 40+ API routes and sidebar navigation
+- Found and fixed 6 security vulnerabilities:
+  1. /api/users GET was accessible to all roles → restricted to ADMIN only (403 for others)
+  2. /api/fees/stats GET exposed global school totals to all roles → 4-tier role filtering (ADMIN=all, TEACHER=403, PARENT=children totals, STUDENT=own totals)
+  3. /api/fees/structures GET had no auth check → added auth + ADMIN-only gate
+  4. /api/classes GET had no auth check → added auth (all authenticated roles allowed)
+  5. /api/classes/[id]/subjects GET had no auth check → added auth (all authenticated roles allowed)
+  6. /api/ GET root endpoint had no auth → added auth check
+- Tested all 4 roles via agent-browser with full login/dashboard/sidebar verification
+
+## RBAC Audit Results (agent-browser verified):
+
+### ADMIN (admin@school.com / admin123) — 19 sidebar items ✅
+Dashboard, Students, Staff, Attendance, Examinations, Fee Management, Homework, Timetable, Notice Board, Calendar, Leave Requests, Transport, Library, Messages, Events, Templates, Analytics, My Profile, Settings
+
+### TEACHER (priya@school.com / teacher123) — 14 sidebar items ✅
+Dashboard, Attendance, Examinations, Homework, Timetable, Notice Board, Calendar, Leave Requests, Transport, Library, Messages, Events, My Profile, Settings
+HIDDEN: Students ❌, Staff ❌, Fee Management ❌, Templates ❌, Analytics ❌
+
+### PARENT (suresh@mail.com / parent123) — 15 sidebar items ✅
+Dashboard, Attendance, Examinations, Fee Management, Homework, Timetable, Notice Board, Calendar, Leave Requests, Transport, Library, Messages, Events, My Profile, Settings
+HIDDEN: Students ❌, Staff ❌, Templates ❌, Analytics ❌
+
+### STUDENT (adm001@school.com / student123) — 13 sidebar items ✅
+Dashboard, Examinations, Homework, Timetable, Notice Board, Calendar, Leave Requests, Transport, Library, Messages, Events, My Profile, Settings
+HIDDEN: Students ❌, Staff ❌, Attendance ❌, Fee Management ❌, Templates ❌, Analytics ❌
+
+Stage Summary:
+- All 4 roles verified via agent-browser: correct sidebar items, correct data access, correct restrictions
+- 6 API security vulnerabilities fixed (4 unauthenticated endpoints, 2 over-exposed endpoints)
+- 0 ESLint errors
+- All role permissions are correctly implemented
+

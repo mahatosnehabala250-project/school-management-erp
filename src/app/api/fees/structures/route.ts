@@ -11,9 +11,15 @@ function getUserFromRequest(request: Request) {
   } catch { return null; }
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const auth = getUserFromRequest(request as any);
+    const auth = getUserFromRequest(request);
+    if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+
+    if (auth.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'Access denied' }, { status: 403 });
+    }
+
     const structures = await db.feeStructure.findMany({
       where: { isActive: true },
       include: {

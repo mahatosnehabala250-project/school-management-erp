@@ -21,6 +21,10 @@ export async function GET(request: Request) {
     const auth = getUserFromRequest(request);
     if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
 
+    if (auth.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'Access denied' }, { status: 403 });
+    }
+
     const db = new PrismaClient();
     try {
     const users = await db.user.findMany({
