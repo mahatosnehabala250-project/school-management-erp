@@ -22,9 +22,19 @@ export default function Home() {
       } catch {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
+        localStorage.removeItem('refreshToken');
       }
     }
   }, []);
+
+  // Listen for auth-expired events (from API client when refresh fails)
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      logout();
+    };
+    window.addEventListener('auth-expired', handleAuthExpired);
+    return () => window.removeEventListener('auth-expired', handleAuthExpired);
+  }, [logout]);
 
   // Verify token with backend
   useEffect(() => {

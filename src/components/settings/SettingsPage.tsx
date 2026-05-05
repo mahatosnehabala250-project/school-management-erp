@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTheme } from 'next-themes';
 import {
@@ -16,11 +17,21 @@ import {
   Check,
   Palette,
   MessageSquare,
+  ShieldCheck,
+  Eye,
+  EyeOff,
+  Loader2,
+  KeyRound,
+  AlertCircle,
+  CheckCircle2,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { useStore, AppSettings, ThemeMode, FontSize, LanguagePref } from '@/store';
 import { cn } from '@/lib/utils';
+import { apiPost } from '@/lib/api';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 const fadeInUp = {
@@ -70,9 +81,77 @@ export default function SettingsPage() {
   const { settings, setTheme, setFontSize, setLanguage, setEmailNotifications, setPushNotifications } = useStore();
   const { theme: activeTheme, setTheme: setNextTheme } = useTheme();
 
+  // Change password state
+  const [showCurrentPwd, setShowCurrentPwd] = useState(false);
+  const [showNewPwd, setShowNewPwd] = useState(false);
+  const [showConfirmPwd, setShowConfirmPwd] = useState(false);
+  const [currentPwd, setCurrentPwd] = useState('');
+  const [newPwd, setNewPwd] = useState('');
+  const [confirmPwd, setConfirmPwd] = useState('');
+  const [pwdLoading, setPwdLoading] = useState(false);
+  const [pwdError, setPwdError] = useState('');
+  const [pwdSuccess, setPwdSuccess] = useState(false);
+
   const handleThemeChange = (value: ThemeMode) => {
     setTheme(value);
     setNextTheme(value);
+  };
+
+  // Password strength check
+  const pwdChecks = {
+    minLength: newPwd.length >= 8,
+    uppercase: /[A-Z]/.test(newPwd),
+    lowercase: /[a-z]/.test(newPwd),
+    number: /[0-9]/.test(newPwd),
+    special: /[^A-Za-z0-9]/.test(newPwd),
+    match: newPwd === confirmPwd && confirmPwd.length > 0,
+  };
+  const pwdStrength = Object.values(pwdChecks).filter(Boolean).length;
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwdError('');
+    setPwdSuccess(false);
+
+    if (!currentPwd || !newPwd || !confirmPwd) {
+      setPwdError('All fields are required');
+      return;
+    }
+    if (!pwdChecks.minLength) {
+      setPwdError('Password must be at least 8 characters');
+      return;
+    }
+    if (!pwdChecks.uppercase || !pwdChecks.lowercase || !pwdChecks.number || !pwdChecks.special) {
+      setPwdError('Password must contain uppercase, lowercase, number, and special character');
+      return;
+    }
+    if (!pwdChecks.match) {
+      setPwdError('Passwords do not match');
+      return;
+    }
+
+    setPwdLoading(true);
+    try {
+      await apiPost('/api/auth/change-password', {
+        currentPassword: currentPwd,
+        newPassword: newPwd,
+        confirmPassword: confirmPwd,
+      });
+      setPwdSuccess(true);
+      toast.success('Password changed successfully! Please log in again.');
+      setCurrentPwd('');
+      setNewPwd('');
+      setConfirmPwd('');
+      setTimeout(() => {
+        const { logout } = useStore.getState();
+        logout();
+      }, 2000);
+    } catch (err: any) {
+      setPwdError(err.message || 'Failed to change password');
+      toast.error(err.message || 'Failed to change password');
+    } finally {
+      setPwdLoading(false);
+    }
   };
 
   return (
@@ -357,6 +436,196 @@ export default function SettingsPage() {
                 <BellRing className="h-3.5 w-3.5" />
                 Display only — push delivery coming soon
               </p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Security — Change Password Section */}
+        <motion.div variants={fadeInUp}>
+          <Card className="border-0 shadow-sm rounded-xl bg-white dark:bg-gray-900">
+            <CardHeader className="pb-3">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 dark:bg-rose-950/50">
+                  <ShieldCheck className="h-4.5 w-4.5 text-rose-600 dark:text-rose-400" />
+                </div>
+                <CardTitle className="text-base">Security</CardTitle>
+              </div>
+              <CardDescription>Manage your account security settings</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {pwdSuccess ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="flex flex-col items-center py-6 text-center"
+                >
+                  <div className="h-16 w-16 rounded-full bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center mb-4">
+                    <CheckCircle2 className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
+                  </div>
+                  <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                    Password Changed Successfully!
+                  </p>
+                  <p className="text-xs text-gray-400 mt-1">
+                    Logging you out in a moment...
+                  </p>
+                </motion.div>
+              ) : (
+                <form onSubmit={handleChangePassword} className="space-y-4">
+                  {/* Current Password */}
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Current Password
+                    </label>
+                    <div className="relative">
+                      <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                        <KeyRound className="h-4 w-4" />
+                      </div>
+                      <input
+                        type={showCurrentPwd ? 'text' : 'password'}
+                        value={currentPwd}
+                        onChange={(e) => setCurrentPwd(e.target.value)}
+                        placeholder="Enter current password"
+                        className="w-full h-11 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm pl-10 pr-11 outline-none focus:border-rose-400 dark:focus:border-rose-500 focus:shadow-[0_0_0_3px_rgba(244,63,94,0.1)] transition-all"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowCurrentPwd(!showCurrentPwd)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                      >
+                        {showCurrentPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* New Password */}
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      New Password
+                    </label>
+                    <div className="relative">
+                      <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                        <KeyRound className="h-4 w-4" />
+                      </div>
+                      <input
+                        type={showNewPwd ? 'text' : 'password'}
+                        value={newPwd}
+                        onChange={(e) => { setNewPwd(e.target.value); setPwdError(''); }}
+                        placeholder="Enter new password"
+                        className="w-full h-11 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm pl-10 pr-11 outline-none focus:border-rose-400 dark:focus:border-rose-500 focus:shadow-[0_0_0_3px_rgba(244,63,94,0.1)] transition-all"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowNewPwd(!showNewPwd)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                      >
+                        {showNewPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+
+                    {/* Password Strength Indicator */}
+                    {newPwd.length > 0 && (
+                      <div className="space-y-2 mt-2">
+                        <div className="flex gap-1">
+                          {[1, 2, 3, 4, 5].map((level) => (
+                            <div
+                              key={level}
+                              className={cn(
+                                'h-1.5 flex-1 rounded-full transition-colors duration-300',
+                                pwdStrength >= level
+                                  ? pwdStrength <= 2 ? 'bg-red-500'
+                                    : pwdStrength <= 3 ? 'bg-amber-500'
+                                    : 'bg-emerald-500'
+                                  : 'bg-gray-200 dark:bg-gray-700'
+                              )}
+                            />
+                          ))}
+                        </div>
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+                          {[
+                            { label: '8+ characters', ok: pwdChecks.minLength },
+                            { label: 'Uppercase', ok: pwdChecks.uppercase },
+                            { label: 'Lowercase', ok: pwdChecks.lowercase },
+                            { label: 'Number', ok: pwdChecks.number },
+                            { label: 'Special char', ok: pwdChecks.special },
+                            { label: 'Passwords match', ok: pwdChecks.match },
+                          ].map((check) => (
+                            <div key={check.label} className="flex items-center gap-1.5">
+                              <div className={cn(
+                                'h-3.5 w-3.5 rounded-full flex items-center justify-center',
+                                check.ok ? 'bg-emerald-500' : 'bg-gray-200 dark:bg-gray-700'
+                              )}>
+                                {check.ok && <Check className="h-2.5 w-2.5 text-white" />}
+                              </div>
+                              <span className={cn(
+                                'text-xs',
+                                check.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400 dark:text-gray-500'
+                              )}>
+                                {check.label}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Confirm Password */}
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Confirm New Password
+                    </label>
+                    <div className="relative">
+                      <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                        <KeyRound className="h-4 w-4" />
+                      </div>
+                      <input
+                        type={showConfirmPwd ? 'text' : 'password'}
+                        value={confirmPwd}
+                        onChange={(e) => { setConfirmPwd(e.target.value); setPwdError(''); }}
+                        placeholder="Confirm new password"
+                        className="w-full h-11 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm pl-10 pr-11 outline-none focus:border-rose-400 dark:focus:border-rose-500 focus:shadow-[0_0_0_3px_rgba(244,63,94,0.1)] transition-all"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPwd(!showConfirmPwd)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                      >
+                        {showConfirmPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Error Message */}
+                  {pwdError && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex items-center gap-2 p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/40"
+                    >
+                      <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400 shrink-0" />
+                      <p className="text-xs text-red-700 dark:text-red-300">{pwdError}</p>
+                    </motion.div>
+                  )}
+
+                  <Button
+                    type="submit"
+                    disabled={pwdLoading || !currentPwd || !newPwd || !confirmPwd}
+                    className="w-full h-11 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white rounded-xl font-medium"
+                  >
+                    {pwdLoading ? (
+                      <span className="flex items-center gap-2">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Changing Password...
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-2">
+                        <ShieldCheck className="h-4 w-4" />
+                        Change Password
+                      </span>
+                    )}
+                  </Button>
+                </form>
+              )}
             </CardContent>
           </Card>
         </motion.div>

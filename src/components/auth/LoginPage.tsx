@@ -6,6 +6,13 @@ import { apiPost } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import {
   GraduationCap,
   Loader2,
   Eye,
@@ -20,6 +27,10 @@ import {
   GraduationCapIcon,
   UserCheck,
   UserCircle,
+  ArrowLeft,
+  CheckCircle2,
+  AlertCircle,
+  KeyRound,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -358,6 +369,12 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // Forgot password state
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotSent, setForgotSent] = useState(false);
+
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
@@ -365,14 +382,14 @@ export default function LoginPage() {
       setLoading(true);
 
       try {
-        const res: { user: any; token: string } = await apiPost(
+        const res: { user: any; accessToken: string; refreshToken: string; expiresIn: number } = await apiPost(
           '/api/auth/login',
           {
             email,
             password,
           }
         );
-        login(res.user, res.token);
+        login(res.user, res.accessToken, res.refreshToken, res.expiresIn);
         toast.success(`Welcome back, ${res.user.name}!`);
       } catch (err: any) {
         setError(err.message || 'Invalid credentials');
@@ -680,6 +697,7 @@ export default function LoginPage() {
                 <div className="text-center">
                   <button
                     type="button"
+                    onClick={() => { setForgotOpen(true); setForgotSent(false); setForgotEmail(email); }}
                     className="text-sm text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:underline transition-colors"
                   >
                     Forgot Password?
@@ -743,6 +761,123 @@ export default function LoginPage() {
           </motion.p>
         </motion.div>
       </div>
+
+      {/* ═══ Forgot Password Dialog ═══ */}
+      <Dialog open={forgotOpen} onOpenChange={setForgotOpen}>
+        <DialogContent className="sm:max-w-md rounded-2xl border-0 shadow-xl p-0 overflow-hidden">
+          {/* Gradient accent bar */}
+          <div className="h-1 bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500" />
+          <div className="px-6 py-6">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2.5 text-lg">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/50">
+                  <KeyRound className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                </div>
+                Reset Password
+              </DialogTitle>
+              <DialogDescription className="text-sm text-gray-500 dark:text-gray-400 mt-1.5">
+                {forgotSent
+                  ? 'Check your email for a password reset link.'
+                  : 'Enter your email and we\'ll send you a reset link.'}
+              </DialogDescription>
+            </DialogHeader>
+
+            {forgotSent ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="mt-6 space-y-4"
+              >
+                <div className="flex flex-col items-center py-4 text-center">
+                  <div className="h-16 w-16 rounded-full bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center mb-4">
+                    <CheckCircle2 className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
+                  </div>
+                  <p className="text-sm text-gray-700 dark:text-gray-300 font-medium">
+                    Reset link sent to your email
+                  </p>
+                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                    The link will expire in 1 hour. Check your spam folder too.
+                  </p>
+                </div>
+                <Button
+                  onClick={() => setForgotOpen(false)}
+                  className="w-full h-11 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl"
+                >
+                  Back to Login
+                </Button>
+              </motion.div>
+            ) : (
+              <motion.form
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!forgotEmail.trim()) return;
+                  setForgotLoading(true);
+                  try {
+                    await apiPost('/api/auth/forgot-password', { email: forgotEmail });
+                    setForgotSent(true);
+                    toast.success('Reset link sent successfully!');
+                  } catch (err: any) {
+                    toast.error(err.message || 'Failed to send reset link');
+                  } finally {
+                    setForgotLoading(false);
+                  }
+                }}
+                className="mt-6 space-y-4"
+              >
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Email Address
+                  </label>
+                  <div className="relative">
+                    <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+                      <Mail className="h-4 w-4" />
+                    </div>
+                    <input
+                      type="email"
+                      value={forgotEmail}
+                      onChange={(e) => setForgotEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      required
+                      className="w-full h-11 rounded-xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm pl-11 pr-4 outline-none focus:border-amber-400 dark:focus:border-amber-500 focus:shadow-[0_0_0_3px_rgba(245,158,11,0.1)] transition-all"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/40">
+                  <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <p className="text-xs text-amber-700 dark:text-amber-300">
+                    For demo purposes, check the server console for the reset token.
+                  </p>
+                </div>
+
+                <div className="flex gap-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setForgotOpen(false)}
+                    className="flex-1 h-11 rounded-xl border-gray-200 dark:border-gray-700"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={forgotLoading || !forgotEmail.trim()}
+                    className="flex-1 h-11 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl"
+                  >
+                    {forgotLoading ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      'Send Reset Link'
+                    )}
+                  </Button>
+                </div>
+              </motion.form>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

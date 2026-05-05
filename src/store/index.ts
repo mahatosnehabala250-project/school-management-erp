@@ -64,6 +64,8 @@ export interface StoreState {
   // Auth state
   user: User | null;
   token: string | null;
+  refreshToken: string | null;
+  tokenExpiry: number | null;
 
   // Navigation state
   currentView: string;
@@ -77,9 +79,10 @@ export interface StoreState {
   settings: AppSettings;
 
   // Auth actions
-  login: (user: User, token: string) => void;
+  login: (user: User, token: string, refreshToken?: string, expiresIn?: number) => void;
   logout: () => void;
   setUser: (user: User) => void;
+  updateToken: (token: string, expiresIn?: number) => void;
 
   // Navigation actions
   navigate: (view: string) => void;
@@ -102,6 +105,10 @@ export const useStore = create<StoreState>((set, get) => ({
   // Auth state
   user: null,
   token: typeof window !== 'undefined' ? localStorage.getItem('token') : null,
+  refreshToken: typeof window !== 'undefined' ? localStorage.getItem('refreshToken') : null,
+  tokenExpiry: typeof window !== 'undefined'
+    ? parseInt(localStorage.getItem('tokenExpiry') || '0', 10)
+    : null,
 
   // Navigation state
   currentView: 'dashboard',
@@ -115,18 +122,39 @@ export const useStore = create<StoreState>((set, get) => ({
   settings: loadSettings(),
 
   // Auth actions
-  login: (user, token) => {
-    localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify(user));
-    set({ user, token, currentView: 'dashboard', selectedStudentId: null });
+  login: (user, token, refreshToken, expiresIn) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(user));
+      if (refreshToken) {
+        localStorage.setItem('refreshToken', refreshToken);
+      }
+      if (expiresIn) {
+        localStorage.setItem('tokenExpiry', String(Date.now() + expiresIn * 1000));
+      }
+    }
+    set({
+      user,
+      token,
+      refreshToken: refreshToken || null,
+      tokenExpiry: expiresIn ? Date.now() + expiresIn * 1000 : null,
+      currentView: 'dashboard',
+      selectedStudentId: null,
+    });
   },
 
   logout: () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('token');
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('user');
+      localStorage.removeItem('tokenExpiry');
+    }
     set({
       user: null,
       token: null,
+      refreshToken: null,
+      tokenExpiry: null,
       currentView: 'dashboard',
       selectedClassId: null,
       selectedStudentId: null,
@@ -135,13 +163,27 @@ export const useStore = create<StoreState>((set, get) => ({
   },
 
   setUser: (user) => {
-    localStorage.setItem('user', JSON.stringify(user));
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('user', JSON.stringify(user));
+    }
     set({ user });
+  },
+
+  updateToken: (token, expiresIn) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('token', token);
+      if (expiresIn) {
+        localStorage.setItem('tokenExpiry', String(Date.now() + expiresIn * 1000));
+      }
+    }
+    set({
+      token,
+      tokenExpiry: expiresIn ? Date.now() + expiresIn * 1000 : null,
+    });
   },
 
   // Navigation actions
   navigate: (view) => {
-    // Only clear student/exam selection when navigating to non-detail pages
     const detailPages = ['student-profile', 'exam-marks', 'report-card'];
     if (!detailPages.includes(view)) {
       set({ currentView: view, selectedStudentId: null, selectedExamId: null });
